@@ -6,25 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>(function(){try{if(localStorage.getItem('chronohistory_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();</script>
   <title>Linha do Tempo — Chronohistory</title>
+    <link rel="preconnect" href="https://backend-tcc-cronohistory.onrender.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <meta name="description"
     content="Explore uma linha do tempo interativa com os principais eventos, civilizações e personagens que moldaram a história da humanidade." />
-  <script src="https://cdn.tailwindcss.com"></script>
   <link
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/chronohistory.css" />
   <link rel="stylesheet" href="css/map.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <link rel="icon" type="image/png" href="assets/logo.png" />
-</head>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="css/tailwind.css" />
+  </head>
 
 <body>
   <!-- ═══ VÍDEO DE FUNDO ═══ -->
   <div class="hero-video-bg">
-    <video autoplay muted loop playsinline preload="auto">
-      <source src="assets/vei.mp4" type="video/mp4" />
-    </video>
+    <video muted loop playsinline preload="none" poster="assets/vei-poster.webp" data-video-bg data-src="assets/vei.mp4"></video>
     <div class="hero-video-overlay"></div>
   </div>
 
@@ -34,7 +33,7 @@
       <div class="flex items-center justify-between gap-2">
         <!-- Logo -->
         <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-          <img src="assets/logo.png" alt="Logo Chronohistory" class="h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 object-contain" />
+          <img src="assets/logo.webp" alt="Logo Chronohistory" class="h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 object-contain" />
           <span class="logo-title">Chronohistory</span>
         </div>
 
@@ -261,6 +260,7 @@
       });
     });
   </script>
+  <script src="js/video-bg.js" defer></script>
 </body>
 
 </html>

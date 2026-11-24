@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chronohistory - Página Não Encontrada</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
@@ -411,15 +412,14 @@
         background: #a68a56;
       }
     </style>
-    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+      <link rel="stylesheet" href="css/tailwind.css" />
   </head>
 
   <body>
     <!-- ═══ VÍDEO DE FUNDO ═══ -->
     <div class="video-bg-container">
-      <video autoplay muted loop playsinline preload="auto">
-        <source src="assets/vei.mp4" type="video/mp4" />
-      </video>
+      <video muted loop playsinline preload="none" poster="assets/vei-poster.webp" data-video-bg data-src="assets/vei.mp4"></video>
       <div class="video-bg-overlay"></div>
     </div>
 
@@ -496,5 +496,6 @@
         }
       })();
     </script>
-  </body>
+    <script src="js/video-bg.js" defer></script>
+</body>
 </html>
