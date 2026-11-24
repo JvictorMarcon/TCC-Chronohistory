@@ -58,7 +58,11 @@ async function fazerLogout(event) {
     window.location.href = resolverCaminhoLogin();
 }
 
-function atualizarNavegacao(sessao) {
+// `definitivo` = já temos a resposta do servidor (/me). Na 1ª passada (só com o
+// que está salvo no navegador) NÃO se redireciona para o login: quem tem sessão
+// válida no servidor mas o localStorage vazio seria expulso antes de o servidor
+// poder confirmar que está logado.
+function atualizarNavegacao(sessao, definitivo) {
     const userLocal = lerUsuarioLocal();
     const userObj = (sessao && sessao.user) ? sessao : userLocal;
     const autenticado = Boolean(userObj && (userObj.autenticado || userObj.user));
@@ -112,6 +116,7 @@ function atualizarNavegacao(sessao) {
     // Redireciona de páginas restritas se não estiver logado
     const paginaRestrita = path.includes('galeria.html') || path.includes('jogo.html') || path.includes('adm.html');
     if (!autenticado && paginaRestrita) {
+        if (!definitivo) return; // espera o servidor responder antes de decidir
         // O toast aparece na página de login (toast.js lê isto ao carregar)
         try { sessionStorage.setItem('chronohistory_toast', JSON.stringify({ m: 'Acesso restrito! Faça login para continuar.', t: 'aviso' })); } catch (_) {}
         window.location.href = resolverCaminhoLogin();
@@ -193,5 +198,5 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Depois valida com o backend (chamada já disparada acima)
     const sessao = await window.chronohistorySessaoPromise;
-    atualizarNavegacao(sessao);
+    atualizarNavegacao(sessao, true);
 });
