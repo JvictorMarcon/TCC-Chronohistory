@@ -1,0 +1,8 @@
+# Arquivos de desenvolvimento: não fazem parte do site publicado
+.agents
+.claude
+.vscode
+README.md
+adm.excalidraw
+options.ini
+tools

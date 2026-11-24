@@ -4,13 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Painel Administrativo — Chronohistory</title>
+    <link rel="preconnect" href="https://backend-tcc-cronohistory.onrender.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
     <style>
       /* ═══════════════════════════════════════════
          DESIGN TOKENS — paleta Chronohistory
@@ -1096,7 +1097,7 @@
         title="Ir para a Página Inicial"
       >
         <div class="logo-icon">
-          <img src="assets/logo.png" alt="Logo Chronohistory" />
+          <img src="assets/logo.webp" alt="Logo Chronohistory" />
         </div>
         <div class="logo-text">
           <span class="logo-name">Chronohistory</span>
@@ -3068,5 +3069,12 @@
         mostrarBoasVindas();
       });
     </script>
-  </body>
+      <script>
+      // Eventos editados aqui precisam aparecer na linha do tempo na hora:
+      // limpa o cache local dela ao sair do painel.
+      window.addEventListener("pagehide", function () {
+        try { localStorage.removeItem("chronohistory_eventos_v1"); } catch (_) {}
+      });
+    </script>
+</body>
 </html>

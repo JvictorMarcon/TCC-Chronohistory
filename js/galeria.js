@@ -22,7 +22,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Diferentes espécies humanas aprenderam a controlar, produzir e manter o fogo para aquecimento, proteção e cocção de alimentos.',
         oque_mudou: 'O fogo permitiu a expansão para climas frios, melhorou a digestão e a biodisponibilidade de nutrientes e fortaleceu os laços sociais.',
         curiosidades: ['O uso controlado do fogo é um dos maiores divisores de águas na evolução biológica e social do ser humano.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Campsite_at_dusk.jpg/800px-Campsite_at_dusk.jpg'
+        imagem: 'assets/galeria/acervo/campsite-at-dusk.webp'
     },
     {
         id: 2,
@@ -33,7 +33,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Grupos humanos domesticaram plantas, como trigo e cevada, e animais, como ovelhas, cabras e bois, passando da caça-coleta para a produção de alimentos.',
         oque_mudou: 'Surgiram assentamentos permanentes, aumento populacional, divisão do trabalho e tecnologias como cerâmica.',
         curiosidades: ['A agricultura permitiu o nascimento das primeiras cidades da humanidade.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Ploughing_and_sowing_in_ancient_Egypt.jpg/800px-Ploughing_and_sowing_in_ancient_Egypt.jpg'
+        imagem: 'assets/galeria/acervo/ploughing-and-sowing-in-ancient-egypt.webp'
     },
     {
         id: 3,
@@ -44,7 +44,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Hominídeos antigos começaram a lascar pedras para criar ferramentas cortantes, iniciando o Paleolítico.',
         oque_mudou: 'Foi um marco no início da tecnologia humana, permitindo cortar carne, quebrar ossos e raspar peles.',
         curiosidades: ['A indústria lítica Olduvaiense na Tanzânia é a mais antiga documentada.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Canto_tallado_2-Guelmim-Es_Semara.jpg/960px-Canto_tallado_2-Guelmim-Es_Semara.jpg'
+        imagem: 'assets/galeria/acervo/canto-tallado-2-guelmim-es-semara.webp'
     },
     {
         id: 4,
@@ -55,7 +55,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Humanos anatomicamente modernos produziram pinturas em cavernas, esculturas em marfim e osso e objetos rituais.',
         oque_mudou: 'Expressão simbólica e artística que inaugurou a comunicação visual e rituais complexos.',
         curiosidades: ['As cavernas de Lascaux e Chauvet preservam obras com mais de 30 mil anos.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Caverna_de_Lascaux.jpg/800px-Caverna_de_Lascaux.jpg'
+        imagem: 'assets/galeria/acervo/caverna-de-lascaux.webp'
     },
     {
         id: 5,
@@ -66,7 +66,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Grupos humanos construíram estruturas monumentais com pilares de pedra decorados com relevos de animais.',
         oque_mudou: 'Considerado o templo mais antigo do mundo, construído antes mesmo da agricultura se consolidar.',
         curiosidades: ['Göbekli Tepe revolucionou a arqueologia ao mostrar que templos monumentais surgiram antes das cidades.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/G%C3%B6bekli_Tepe%2C_Urfa.jpg/960px-G%C3%B6bekli_Tepe%2C_Urfa.jpg'
+        imagem: 'assets/galeria/acervo/g-bekli-tepe-urfa.webp'
     },
     {
         id: 6,
@@ -77,7 +77,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Os sumérios desenvolveram a escrita cuneiforme, inicialmente para registrar transações comerciais e administrativas.',
         oque_mudou: 'Permitiu o registro da história, leis, literatura e a administração de grandes reinos.',
         curiosidades: ['A escrita cuneiforme era grafada com estiletes de junco em tabletes de argila fresca.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Cyrus_cylinder_extract.svg/960px-Cyrus_cylinder_extract.svg.png'
+        imagem: 'assets/galeria/acervo/cyrus-cylinder-extract.webp'
     },
     {
         id: 7,
@@ -88,7 +88,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'O faraó Menes (Narmer) unificou o Alto e o Baixo Egito, estabelecendo a primeira dinastia.',
         oque_mudou: 'Deu início a uma das civilizações mais duradouras e monumentais da história humana.',
         curiosidades: ['A Paleta de Narmer registra a vitória e a unificação das duas coroas do Egito.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Narmer_Palette_verso_serekh.png/800px-Narmer_Palette_verso_serekh.png'
+        imagem: 'assets/galeria/acervo/narmer-palette-verso-serekh.webp'
     },
     {
         id: 8,
@@ -99,7 +99,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'O rei Hamurabi codificou leis em uma estela de basalto, tratando de comércio, propriedade, família e punições.',
         oque_mudou: 'Famoso pelo princípio de Talião ("olho por olho, dente por dente"), consolidou a jurisprudência escrita.',
         curiosidades: ['A estela original está exposta no Museu do Louvre, em Paris.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Code-de-Hammurabi-1.jpg/960px-Code-de-Hammurabi-1.jpg'
+        imagem: 'assets/galeria/acervo/code-de-hammurabi-1.webp'
     },
     {
         id: 9,
@@ -110,7 +110,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Clístenes instituiu reformas que organizaram a democracia direta em Atenas.',
         oque_mudou: 'Cidadãos atenienses podiam debater e votar diretamente as leis e decisões da pólis na Eclésia.',
         curiosidades: ['O ostracismo era uma votação anual para exilar cidadãos que ameaçassem a democracia.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Discurso_funebre_pericles.PNG/800px-Discurso_funebre_pericles.PNG'
+        imagem: 'assets/galeria/acervo/discurso-funebre-pericles.webp'
     },
     {
         id: 10,
@@ -121,7 +121,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Alexandre III da Macedônia conquistou o Império Persa, o Egito e expandiu seus domínios até a Índia.',
         oque_mudou: 'Espalhou a cultura grega pelo Oriente, originando a rica era helenística.',
         curiosidades: ['Ele fundou mais de 20 cidades com o nome de Alexandria.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Alexander_Mosaic_detail_of_Alexander_the_Great_%283x4_cropped%29.jpg/960px-Alexander_Mosaic_detail_of_Alexander_the_Great_%283x4_cropped%29.jpg'
+        imagem: 'assets/galeria/acervo/alexander-mosaic-detail-of-alexander-the-great-3x4-cropped.webp'
     },
     {
         id: 11,
@@ -132,7 +132,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Otávio Augusto tornou-se o primeiro imperador romano, encerrando as guerras civis da República.',
         oque_mudou: 'Iniciou a Pax Romana e transformou Roma no maior império do mar Mediterrâneo.',
         curiosidades: ['Augusto reorganizou a cidade e dizia ter "encontrado Roma de tijolo e deixado-a de mármore".'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Statue-Augustus.jpg/800px-Statue-Augustus.jpg'
+        imagem: 'assets/galeria/acervo/statue-augustus.webp'
     },
     {
         id: 12,
@@ -143,7 +143,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'O general germânico Odoacro depôs Rômulo Augusto, marcando o fim tradicional da Antiguidade.',
         oque_mudou: 'Fragmentação da Europa em reinos germânicos e início da Idade Média.',
         curiosidades: ['O Império Romano do Oriente (Bizantino) continuou existindo por quase mais mil anos, até 1453.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Course_of_Empire_Destruction_1836_Thomas_Cole.jpg/800px-Course_of_Empire_Destruction_1836_Thomas_Cole.jpg'
+        imagem: 'assets/galeria/acervo/course-of-empire-destruction-1836-thomas-cole.webp'
     },
     {
         id: 13,
@@ -154,7 +154,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Carlos Magno unificou grande parte da Europa Ocidental e foi coroado Imperador dos Romanos em 800.',
         oque_mudou: 'Promoveu o Renascimento Carolíngio, estimulando as artes, a educação e a preservação de manuscritos.',
         curiosidades: ['Carlos Magno é considerado o "Pai da Europa" medieval.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Charlemagne-by-Durer.jpg/800px-Charlemagne-by-Durer.jpg'
+        imagem: 'assets/galeria/acervo/charlemagne-by-durer.webp'
     },
     {
         id: 14,
@@ -165,7 +165,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'O mundo islâmico viveu um extraordinário florescimento científico, filosófico, matemático e médico.',
         oque_mudou: 'Desenvolvimento da álgebra, avanços na astronomia, medicina e preservação dos clássicos gregos.',
         curiosidades: ['A Casa da Sabedoria em Bagdá reunia estudiosos e obras de todo o mundo conhecido.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Scholars_at_an_Abbasid_library.jpg/800px-Scholars_at_an_Abbasid_library.jpg'
+        imagem: 'assets/galeria/acervo/scholars-at-an-abbasid-library.webp'
     },
     {
         id: 15,
@@ -176,7 +176,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Expedições militares e religiosas convocadas pelo papado com o objetivo de controlar a Terra Santa.',
         oque_mudou: 'Reabertura de rotas comerciais no Mediterrâneo e intenso intercâmbio cultural entre Oriente e Ocidente.',
         curiosidades: ['A Primeira Cruzada resultou na conquista de Jerusalém em 1099.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Combat_deuxi%C3%A8me_croisade.jpg/800px-Combat_deuxi%C3%A8me_croisade.jpg'
+        imagem: 'assets/galeria/acervo/combat-deuxi-me-croisade.webp'
     },
     {
         id: 16,
@@ -187,7 +187,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'O rei João Sem Terra foi forçado pelos barões ingleses a assinar a Carta Magna em Runnymede.',
         oque_mudou: 'Estabeleceu pela primeira vez que o monarca estava submetido à lei, embrião dos direitos constitucionais.',
         curiosidades: ['A Carta Magna é um dos documentos fundamentais para o desenvolvimento da democracia moderna.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Magna_Carta_%28British_Library_Cotton_MS_Augustus_II.106%29.jpg/960px-Magna_Carta_%28British_Library_Cotton_MS_Augustus_II.106%29.jpg'
+        imagem: 'assets/galeria/acervo/magna-carta-british-library-cotton-ms-augustus-ii-106.webp'
     },
     {
         id: 17,
@@ -198,7 +198,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Uma devastadora pandemia de peste bubônica transmitida por pulgas em ratos matou de 30% a 50% da população europeia.',
         oque_mudou: 'Crise demográfica que acelerou o fim do feudalismo e aumentou o valor do trabalho camponês.',
         curiosidades: ['A peste chegou aos portos europeus através de navios mercantes genoveses vindos do Mar Negro.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Bubonic_plague-pt.svg/960px-Bubonic_plague-pt.svg.png'
+        imagem: 'assets/galeria/acervo/bubonic-plague-pt.webp'
     },
     {
         id: 18,
@@ -209,7 +209,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'O sultão otomano Mehmed II conquistou Constantinopla, encerrando o Império Bizantino.',
         oque_mudou: 'Bloqueio das rotas terrestres para as Índias, impulsionando as Grandes Navegações pelo oceano Atlântico.',
         curiosidades: ['A queda da cidade marca para muitos historiadores a transição da Idade Média para a Idade Moderna.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Fausto_Zonaro_-_The_Conquest_of_Constantinople.jpg/800px-Fausto_Zonaro_-_The_Conquest_of_Constantinople.jpg'
+        imagem: 'assets/galeria/acervo/fausto-zonaro-the-conquest-of-constantinople.webp'
     },
     {
         id: 19,
@@ -220,7 +220,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Johannes Gutenberg aperfeiçoou a prensa móvel com tipos metálicos, imprimindo a famosa Bíblia de Gutenberg.',
         oque_mudou: 'Democratizou o acesso aos livros, impulsionou o Renascimento, a Ciência e a Reforma Protestante.',
         curiosidades: ['Antes de Gutenberg, cada livro levava meses ou anos para ser copiado à mão por monges copistas.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg/960px-Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg'
+        imagem: 'assets/galeria/acervo/gutenberg-bible-lenox-copy-new-york-public-library-2009-pic-.webp'
     },
     {
         id: 20,
@@ -231,7 +231,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Cristóvão Colombo, financiado pela Coroa Espanhola, cruzou o Atlântico e desembarcou no continente americano.',
         oque_mudou: 'Iniciou a colonização europeia das Américas e a integração global de economias e culturas.',
         curiosidades: ['Colombo morreu acreditando ter chegado às costas orientais da Ásia.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Viajes_de_colon_en2.svg/960px-Viajes_de_colon_en2.svg.png'
+        imagem: 'assets/galeria/acervo/viajes-de-colon-en2.webp'
     },
     {
         id: 21,
@@ -242,7 +242,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'A esquadra portuguesa comandada por Pedro Álvares Cabral avistou o Monte Pascoal e aportou no Brasil.',
         oque_mudou: 'Início da colonização e exploração do território brasileiro por Portugal.',
         curiosidades: ['A Carta de Pero Vaz de Caminha é considerada a "certidão de nascimento" do Brasil.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Primeira_Missa_no_Brasil_-_Victor_Meirelles.jpg/800px-Primeira_Missa_no_Brasil_-_Victor_Meirelles.jpg'
+        imagem: 'assets/galeria/acervo/primeira-missa-no-brasil-victor-meirelles.webp'
     },
     {
         id: 22,
@@ -253,7 +253,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Martinho Lutero fixou as 95 Teses na porta da igreja de Wittenberg, contestando abusos e a venda de indulgências.',
         oque_mudou: 'Divisão religiosa na Europa com o surgimento das igrejas luterana, calvinista e anglicana.',
         curiosidades: ['A tradução da Bíblia para o alemão feita por Lutero ajudou a unificar o idioma alemão.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Lucas_Cranach_d.%C3%84._-_Martin_Luther%2C_1528_%28Veste_Coburg%29.jpg/960px-Lucas_Cranach_d.%C3%84._-_Martin_Luther%2C_1528_%28Veste_Coburg%29.jpg'
+        imagem: 'assets/galeria/acervo/lucas-cranach-d-martin-luther-1528-veste-coburg.webp'
     },
     {
         id: 23,
@@ -264,7 +264,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Mestres como Leonardo da Vinci, Michelangelo e Rafael resgataram o humanismo e o naturalismo clássico.',
         oque_mudou: 'Revolução nas artes visuais, arquitetura, música e literatura, valorizando o potencial humano e a razão.',
         curiosidades: ['A Mona Lisa e o teto da Capela Sistina são ícones eternos deste período.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Escola_de_Atenas_-_Vaticano_2.jpg/960px-Escola_de_Atenas_-_Vaticano_2.jpg'
+        imagem: 'assets/galeria/acervo/escola-de-atenas-vaticano-2.webp'
     },
     {
         id: 24,
@@ -275,7 +275,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Copérnico, Galileu Galilei, Kepler e Isaac Newton desenvolveram o método científico experimental e a física clássica.',
         oque_mudou: 'Substituição do modelo geocêntrico pelo heliocêntrico e compreensão mecânica do universo.',
         curiosidades: ['Isaac Newton formulou as Leis do Movimento e da Gravitação Universal em 1687.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Justus_Sustermans_-_Portrait_of_Galileo_Galilei%2C_1636.jpg/960px-Justus_Sustermans_-_Portrait_of_Galileo_Galilei%2C_1636.jpg'
+        imagem: 'assets/galeria/acervo/justus-sustermans-portrait-of-galileo-galilei-1636.webp'
     },
     {
         id: 25,
@@ -286,7 +286,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Filósofos como Voltaire, Rousseau, Montesquieu e Locke defenderam a razão, a liberdade e a separação de poderes.',
         oque_mudou: 'Inspirou as revoluções liberais e a criação dos direitos humanos universais.',
         curiosidades: ['A Enciclopédia de Diderot e d’Alembert buscou sintetizar todo o conhecimento humano.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Les_salons_au_XVIIIe_si%C3%A8cle_-_Histoire_Image.jpg/960px-Les_salons_au_XVIIIe_si%C3%A8cle_-_Histoire_Image.jpg'
+        imagem: 'assets/galeria/acervo/les-salons-au-xviiie-si-cle-histoire-image.webp'
     },
     {
         id: 26,
@@ -297,7 +297,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'As Treze Colônias aprovaram a Declaração de Independência em 4 de julho, rompendo com o domínio britânico.',
         oque_mudou: 'Criação da primeira república constitucional moderna baseada em ideais iluministas.',
         curiosidades: ['Thomas Jefferson foi o principal redator da Declaração de Independência.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/United_States_Declaration_of_Independence.jpg/960px-United_States_Declaration_of_Independence.jpg'
+        imagem: 'assets/galeria/acervo/united-states-declaration-of-independence.webp'
     },
     {
         id: 27,
@@ -308,7 +308,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'A Tomada da Bastilha e a Declaração dos Direitos do Homem e do Cidadão derrubaram o Antigo Regime.',
         oque_mudou: 'Fim do absolutismo feudal na França e difusão dos valores de Liberdade, Igualdade e Fraternidade.',
         curiosidades: ['A Queda da Bastilha em 14 de julho de 1789 tornou-se a data nacional francesa.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/La_Libert%C3%A9_guidant_le_peuple_-_Eug%C3%A8ne_Delacroix_-_Mus%C3%A9e_du_Louvre_Peintures_RF_129_-_apr%C3%A8s_restauration_2024.jpg/960px-La_Libert%C3%A9_guidant_le_peuple_-_Eug%C3%A8ne_Delacroix_-_Mus%C3%A9e_du_Louvre_Peintures_RF_129_-_apr%C3%A8s_restauration_2024.jpg'
+        imagem: 'assets/galeria/acervo/la-libert-guidant-le-peuple-eug-ne-delacroix-mus-e-du-louvre.webp'
     },
     {
         id: 28,
@@ -319,7 +319,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Dom Pedro I proclamou a independência às margens do rio Ipiranga em 7 de setembro de 1822.',
         oque_mudou: 'O Brasil tornou-se um Império independente de Portugal, mantendo sua unidade territorial.',
         curiosidades: ['O famoso quadro "Independência ou Morte" foi pintado por Pedro Américo em 1888.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Pedro_Am%C3%A9rico_-_Independ%C3%AAncia_ou_Morte_-_cores_ajustadas.jpg/800px-Pedro_Am%C3%A9rico_-_Independ%C3%AAncia_ou_Morte_-_cores_ajustadas.jpg'
+        imagem: 'assets/galeria/acervo/pedro-am-rico-independ-ncia-ou-morte-cores-ajustadas.webp'
     },
     {
         id: 29,
@@ -330,7 +330,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Conflito militar em escala planetária impulsionado por alianças imperialistas e tensões nacionalistas.',
         oque_mudou: 'Queda de quatro impérios (Alemão, Austro-Húngaro, Russo e Otomano) e redesignação das fronteiras mundiais.',
         curiosidades: ['A guerra popularizou o uso de aviões, tanques blindados e comunicação via rádio.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/WWImontage.jpg/960px-WWImontage.jpg'
+        imagem: 'assets/galeria/acervo/wwimontage.webp'
     },
     {
         id: 30,
@@ -341,7 +341,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Guerra global entre os Aliados e as potências do Eixo (Alemanha nazista, Itália fascista e Japão).',
         oque_mudou: 'Derrota do nazifascismo, criação da ONU e início da Guerra Fria entre EUA e União Soviética.',
         curiosidades: ['Foi o conflito mais letal da história humana, envolvendo mais de 100 milhões de combatentes.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/NRAWanjialing1.jpg/800px-NRAWanjialing1.jpg'
+        imagem: 'assets/galeria/acervo/nrawanjialing1.webp'
     },
     {
         id: 31,
@@ -352,7 +352,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'A missão Apollo 11 levou os astronautas Neil Armstrong e Buzz Aldrin a pisarem no solo lunar em 20 de julho.',
         oque_mudou: 'Ápice da Corrida Espacial e conquista tecnológica monumental para a humanidade.',
         curiosidades: ['"Um pequeno passo para o homem, um salto gigantesco para a humanidade" foi a frase dita por Armstrong.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Aldrin_Apollo_11_original.jpg/800px-Aldrin_Apollo_11_original.jpg'
+        imagem: 'assets/galeria/acervo/aldrin-apollo-11-original.webp'
     },
     {
         id: 32,
@@ -363,7 +363,7 @@ const ACERVO_HISTORICO_DEFAULT = [
         oque_aconteceu: 'Cidadãos alemães derrubaram o muro que dividia a cidade de Berlim desde 1961.',
         oque_mudou: 'Símbolo do fim da Guerra Fria e prelúdio para a reunificação alemã e dissolução da URSS.',
         curiosidades: ['O muro estendeu-se por 155 km dividindo famílias por quase três décadas.'],
-        imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Berlinermauer.jpg/960px-Berlinermauer.jpg'
+        imagem: 'assets/galeria/acervo/berlinermauer.webp'
     }
 ];
 
@@ -439,7 +439,7 @@ async function carregarDados() {
                 informacoes_adicionais: '',
                 periodoNome: periodoNome,
                 periodoId: index,
-                imagem: img.url || 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Escola_de_Atenas_-_Vaticano_2.jpg/960px-Escola_de_Atenas_-_Vaticano_2.jpg'
+                imagem: img.url || 'assets/galeria/acervo/escola-de-atenas-vaticano-2.webp'
             };
         });
         renderGaleria();
@@ -479,7 +479,7 @@ function processarPeriodosJson(periodos) {
                     ? matchDefault.imagem
                     : (evt.imagem && evt.imagem.startsWith('http')
                         ? evt.imagem
-                        : 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Escola_de_Atenas_-_Vaticano_2.jpg/960px-Escola_de_Atenas_-_Vaticano_2.jpg');
+                        : 'assets/galeria/acervo/escola-de-atenas-vaticano-2.webp');
 
                 eventosMapeados.push({
                     id: evt.id || `${pIdx}_${eIdx}`,
@@ -564,7 +564,7 @@ function criarCardGaleria(evento, index) {
                 alt="${escapeHtml(evento.nome)}"
                 class="card-imagem"
                 loading="lazy"
-                onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Escola_de_Atenas_-_Vaticano_2.jpg/960px-Escola_de_Atenas_-_Vaticano_2.jpg';"
+                onerror="this.onerror=null; this.src='assets/galeria/acervo/escola-de-atenas-vaticano-2.webp';"
             />
             <div class="card-imagem-overlay"></div>
             <div class="card-periodo-badge">${escapeHtml(evento.periodoNome)}</div>
@@ -618,7 +618,7 @@ function abrirDetalhe(globalId) {
     if (modalImagem) {
         modalImagem.src = evento.imagem;
         modalImagem.onerror = () => {
-            modalImagem.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Escola_de_Atenas_-_Vaticano_2.jpg/960px-Escola_de_Atenas_-_Vaticano_2.jpg';
+            modalImagem.src = 'assets/galeria/acervo/escola-de-atenas-vaticano-2.webp';
         };
         modalImagem.alt = evento.nome;
         modalImagem.onclick = () => abrirZoom(modalImagem.src, evento.nome);

@@ -74,7 +74,18 @@ async function carregarDados() {
     // Carrega em paralelo — o enriquecimento não bloqueia a timeline
     const enriquecimentoPromise = carregarEnriquecimento();
 
-    for (const url of endpoints) {
+    // Cache local (5 min): quem volta à linha do tempo não espera a API —
+    // importante porque o servidor gratuito pode levar segundos para acordar.
+    const CACHE_CHAVE = 'chronohistory_eventos_v1';
+    const CACHE_VALIDADE_MS = 5 * 60 * 1000;
+    try {
+        const guardado = JSON.parse(localStorage.getItem(CACHE_CHAVE) || 'null');
+        if (guardado && Date.now() - guardado.t < CACHE_VALIDADE_MS && guardado.dados) {
+            data = guardado.dados;
+        }
+    } catch (_) { /* cache corrompido: ignora e busca na API */ }
+
+    for (const url of (data ? [] : endpoints)) {
         try {
             const response = await fetch(url);
             if (response.ok) {
@@ -82,6 +93,10 @@ async function carregarDados() {
                 // Aceita array direto ou wrapper com .periodos / .data
                 if (resData && (Array.isArray(resData) ? resData.length > 0 : resData.periodos || resData.data)) {
                     data = resData;
+                    // só guarda o que veio da API (não o periodos.json local)
+                    if (url !== 'periodos.json') {
+                        try { localStorage.setItem(CACHE_CHAVE, JSON.stringify({ t: Date.now(), dados: resData })); } catch (_) { /* sem espaço: segue sem cache */ }
+                    }
                     break;
                 }
             }
@@ -815,7 +830,34 @@ function tentarGeocodificacao(termos, indice, lugarOriginal, nomeEvento) {
         .catch(() => tentarGeocodificacao(termos, indice + 1, lugarOriginal, nomeEvento));
 }
 
+// Leaflet (mapa) só é baixado na primeira vez que alguém abre um mapa — a
+// maioria dos visitantes nunca abre, e assim não paga ~60 KB nem 2 conexões
+// extras (unpkg) no carregamento da linha do tempo.
+let leafletPromessa = null;
+function carregarLeaflet() {
+    if (typeof L !== 'undefined') return Promise.resolve();
+    if (leafletPromessa) return leafletPromessa;
+    leafletPromessa = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(css);
+        const js = document.createElement('script');
+        js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        js.onload = () => resolve();
+        js.onerror = () => { leafletPromessa = null; reject(new Error('Leaflet indisponível')); };
+        document.head.appendChild(js);
+    });
+    return leafletPromessa;
+}
+
 function criarMapaComCoordenadas(lat, lng, lugar, nomeEvento) {
+    if (typeof L === 'undefined') {
+        carregarLeaflet()
+            .then(() => criarMapaComCoordenadas(lat, lng, lugar, nomeEvento))
+            .catch((erro) => console.warn(erro.message));
+        return;
+    }
     try {
         const mapContainer = document.getElementById('map');
         if (!mapContainer) return;
