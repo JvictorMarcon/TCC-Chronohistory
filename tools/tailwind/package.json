@@ -1,0 +1,13 @@
+{
+  "name": "chronohistory-tailwind",
+  "private": true,
+  "description": "Gera css/tailwind.css (só as classes usadas) no lugar do Tailwind via CDN. Rode: npm install && npm run build",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "cssnano": "^7.0.6",
+    "postcss": "^8.4.49",
+    "tailwindcss": "3.4.17"
+  }
+}

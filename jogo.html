@@ -7,9 +7,11 @@
       content="width=device-width, initial-scale=1.0, user-scalable=no"
     />
     <title>Chronohistory - Jogo Interativo</title>
+    <link rel="preconnect" href="https://backend-tcc-cronohistory.onrender.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <script>(function(){try{if(localStorage.getItem('chronohistory_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();</script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
 
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=Inter:wght@300;400;500;600;700&display=swap"
@@ -18,7 +20,7 @@
 
     <link rel="stylesheet" href="css/medieval.css" />
     <link rel="stylesheet" href="css/chronohistory.css" />
-    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
 
     <style>
       * {
@@ -387,6 +389,7 @@
         }
       }
     </style>
+      <link rel="stylesheet" href="css/tailwind.css" />
   </head>
 
   <body>
@@ -397,7 +400,7 @@
           <!-- Logo -->
           <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <img
-              src="assets/logo.png"
+              src="assets/logo.webp"
               alt="Logo Chronohistory"
               class="h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 object-contain"
             />
@@ -842,6 +845,60 @@
           }
         }
         window.chronoCarregamento.ouvintes.push(atualizar);
+
+        // ── Problemas de placa de vídeo: mensagem clara em vez de tela preta ──
+        function falhaJogo(titulo, texto) {
+          terminou = true;
+          clearInterval(timerDicas);
+          telaCarregando.classList.remove("escondido");
+          telaCarregando.querySelector(".carregando-titulo").textContent = titulo;
+          barra.parentNode.style.display = "none";
+          porcento.style.display = "none";
+          dica.style.opacity = "1";
+          dica.textContent = texto;
+          if (!telaCarregando.querySelector(".carregando-recarregar")) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "carregando-recarregar";
+            b.textContent = "Tentar de novo";
+            b.style.cssText = "margin-top:1rem;padding:.6rem 1.4rem;border-radius:999px;border:1px solid #c9a227;background:transparent;color:#f5e6c8;font:600 .9rem Inter,sans-serif;cursor:pointer";
+            b.addEventListener("click", function () { location.reload(); });
+            dica.after(b);
+          }
+        }
+
+        function temWebGL() {
+          try {
+            const c = document.createElement("canvas");
+            return !!(c.getContext("webgl2") || c.getContext("webgl"));
+          } catch (_) { return false; }
+        }
+
+        if (!temWebGL()) {
+          falhaJogo(
+            "Não deu para abrir o jogo",
+            "Seu navegador está com o WebGL desligado. Ative a \"aceleração de hardware\" nas configurações do navegador (ou atualize o driver de vídeo) e tente de novo."
+          );
+          return;
+        }
+
+        // A placa de vídeo pode derrubar o jogo por falta de memória (o jogo usa muitas texturas)
+        if (canvas) {
+          canvas.addEventListener("webglcontextlost", function (e) {
+            e.preventDefault();
+            falhaJogo(
+              "A placa de vídeo parou o jogo",
+              "Faltou memória de vídeo. Feche outras abas e programas pesados e tente de novo."
+            );
+          });
+        }
+
+        // Aviso se estiver demorando muito para carregar
+        setTimeout(function () {
+          if (!terminou) {
+            dica.textContent = "Está demorando mais que o normal. Se a barra não andar, verifique a internet e feche outras abas.";
+          }
+        }, 60000);
 
         if (typeof GameMaker_Init !== "undefined") {
           GameMaker_Init();
