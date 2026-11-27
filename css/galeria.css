@@ -45,6 +45,8 @@
 
 /* ── BUSCA ──────────────────────────────────────────────── */
 .galeria-busca-wrapper {
+    /* largura em rem: acompanha o tamanho da letra e não corta mais o placeholder */
+    width: min(100%, 26rem);
     max-width: 620px;
     margin: 0 auto clamp(1.5rem, 3vw, 2rem);
 }

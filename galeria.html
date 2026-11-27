@@ -3,6 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
+  <script src="js/config.js"></script>
+  <script src="js/prefs.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>(function(){try{if(localStorage.getItem('chronohistory_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();</script>
   <title>Galeria Histórica — Chronohistory</title>
@@ -16,7 +18,9 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="css/chronohistory.css" />
+  <link rel="stylesheet" href="css/configuracoes.css" />
   <link rel="stylesheet" href="css/galeria.css" />
+  <link rel="stylesheet" href="css/galeria-extras.css" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="stylesheet" href="css/tailwind.css" />
   </head>
@@ -131,6 +135,21 @@
         </button>
       </div>
 
+      <!-- ── TEMAS + FERRAMENTAS (js/galeria-extras.js) ── -->
+      <div class="galeria-filtros-header">
+        <span class="galeria-filtros-label">Filtrar por tema</span>
+      </div>
+      <div class="galeria-filtros" id="gxTemas" role="group" aria-label="Filtrar por tema"></div>
+
+      <div class="gx-ferramentas">
+        <div class="gx-vista" role="group" aria-label="Modo de visualização">
+          <button type="button" class="filtro-btn filtro-ativo" data-vista="grade" aria-pressed="true">Grade</button>
+          <button type="button" class="filtro-btn" data-vista="mosaico" aria-pressed="false">Mosaico</button>
+        </div>
+        <button type="button" class="filtro-btn" id="gxQuiz">Quiz: que época é essa?</button>
+        <button type="button" class="filtro-btn" id="gxApresentar">Modo apresentação</button>
+      </div>
+
       <!-- ── GRADE ── -->
       <div id="galeriaGrid" class="galeria-grid">
         <div class="sem-resultados">
@@ -173,6 +192,9 @@
       <!-- Imagem grande -->
       <div class="modal-galeria-imagem-wrapper">
         <img id="modalImagem" src="" alt="" class="modal-galeria-imagem" title="Clique para ampliar" />
+        <button type="button" class="gx-nav gx-nav-ant" id="gxAnterior" aria-label="Imagem anterior" title="Anterior (←)">‹</button>
+        <button type="button" class="gx-nav gx-nav-prox" id="gxProximo" aria-label="Próxima imagem" title="Próxima (→)">›</button>
+        <span class="gx-contador" id="gxContador"></span>
         <span class="modal-galeria-zoom-dica">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
@@ -228,6 +250,8 @@
           <button class="btn-modal-voltar" onclick="fecharDetalhe()">
             ← Voltar à Galeria
           </button>
+          <button type="button" class="btn-modal-timeline" id="gxVerTempo">Ver na linha do tempo</button>
+          <button type="button" class="btn-modal-voltar" id="gxCopiar">Copiar link</button>
         </div>
       </div>
     </div>
@@ -242,8 +266,11 @@
         <line x1="6" y1="6" x2="18" y2="18"></line>
       </svg>
     </button>
-    <img id="zoomImagem" src="" alt="" class="zoom-modal-imagem" />
-    <span class="zoom-modal-dica">Clique na imagem para ampliar ou reduzir o zoom</span>
+    <button type="button" class="gx-nav gx-nav-ant gx-nav-zoom" id="gxZoomAnterior" aria-label="Imagem anterior">‹</button>
+    <button type="button" class="gx-nav gx-nav-prox gx-nav-zoom" id="gxZoomProximo" aria-label="Próxima imagem">›</button>
+    <img id="zoomImagem" src="" alt="" class="zoom-modal-imagem" draggable="false" />
+    <div class="gx-zoom-legenda" id="gxZoomLegenda"></div>
+    <span class="zoom-modal-dica">Clique ou use a roda para ampliar · arraste para mover · ← → trocam de imagem</span>
   </div>
 
   <!-- ═══ FOOTER ═══ -->
@@ -254,8 +281,11 @@
     </div>
   </footer>
 
+  <script src="js/toast.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/configuracoes.js"></script>
   <script src="js/galeria.js"></script>
+  <script src="js/galeria-extras.js"></script>
   <script src="js/theme.js"></script>
 
   <!-- ═══ HEADER SCROLL ═══ -->

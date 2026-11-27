@@ -126,6 +126,9 @@ async function carregarDados() {
     await enriquecimentoPromise;
     processarEventos();
     preencherFiltros();
+    // Avisa os módulos extras (js/timeline-extras.js) que os dados estão prontos —
+    // eles restauram filtros salvos e abrem o evento de um link compartilhado.
+    document.dispatchEvent(new CustomEvent('timeline:pronto'));
     aplicarFiltros();
 }
 
@@ -302,10 +305,19 @@ function processarEventos() {
 
 function converterAnoParaNumero(ano) {
     const texto = String(ano || '').toLowerCase();
-    const encontrados = texto.match(/\d+(?:[.,]\d+)?/g);
-    if (!encontrados || encontrados.length === 0) return 9999;
+    // Entende "300.000" (ponto de milhar), "1.5 milhões" e "400 mil" — antes
+    // "c. 1.5 milhões a.C." virava 1,5 e a Pré-História ficava fora de ordem.
+    const padrao = /(\d+(?:\.\d{3})+|\d+(?:[.,]\d+)?)(\s*(milh(?:ões|oes|ão|ao)|mil)\b)?/g;
+    const valores = [];
+    let achado;
+    while ((achado = padrao.exec(texto)) !== null) {
+        const numero = /^\d+(\.\d{3})+$/.test(achado[1]) ? achado[1].replace(/\./g, '') : achado[1].replace(',', '.');
+        let valor = Number(numero);
+        if (achado[3]) valor *= /^milh/.test(achado[3]) ? 1e6 : 1e3;
+        valores.push(valor);
+    }
+    if (valores.length === 0) return 9999;
 
-    const valores = encontrados.map(valor => Number(valor.replace(',', '.')));
     const valor = Math.min(...valores);
     return /a\.?\s*c\.?|ac|antes de cristo/.test(texto) ? -valor : valor;
 }
@@ -371,6 +383,9 @@ function aplicarFiltros() {
 
         if (periodo && evento.periodoNome !== periodo) match = false;
 
+        // Filtros dos módulos extras (busca livre, somente favoritos)
+        if (match && typeof window.filtroExtraTimeline === 'function' && !window.filtroExtraTimeline(evento)) match = false;
+
         if (ano) {
             const anoEvento = evento.ano ? evento.ano.toLowerCase() : '';
             const anoOriginal = evento.anoOriginal ? evento.anoOriginal.toLowerCase() : '';
@@ -415,6 +430,7 @@ function renderTimeline() {
             </div>
         `;
         loadingIndicator.classList.add('hidden');
+        document.dispatchEvent(new CustomEvent('timeline:renderizado'));
         return;
     }
 
@@ -456,6 +472,7 @@ function renderTimeline() {
     }
 
     observeTimelineItems();
+    document.dispatchEvent(new CustomEvent('timeline:renderizado'));
 }
 
 // ANTES: cada card misturava a classe custom (.timeline-card, .year-badge,
@@ -468,6 +485,7 @@ function adicionarEventoTimeline(evento, container, index) {
     const itemDiv = document.createElement('div');
     itemDiv.className = 'timeline-item';
     itemDiv.setAttribute('data-event-id', evento.id);
+    itemDiv.setAttribute('data-global-id', evento.globalId);
     itemDiv.setAttribute('data-ano', evento.anoNumerico);
     itemDiv.setAttribute('data-periodo', evento.periodoNome);
 
@@ -515,6 +533,7 @@ function adicionarEventoTimeline(evento, container, index) {
                 <button onclick="mostrarMapa('${escapeHtml(lugar)}', '${escapeHtml(nome)}')" class="action-btn-mapa">
                     Ver Mapa
                 </button>
+                <span class="tl-acoes-extra" data-extras="${escapeHtml(evento.globalId)}"></span>
             </div>
         </div>
     `;
@@ -553,6 +572,7 @@ function abrirSaberMais(globalId) {
 
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    document.dispatchEvent(new CustomEvent('timeline:saber-mais', { detail: evento }));
 }
 
 // ANTES: cada bloco do modal usava "bg-[#F5F0E6] p-5 rounded-xl" ou
@@ -780,6 +800,17 @@ function obterTermosBusca(lugar) {
     if (!termos.includes(lugar)) termos.push(lugar);
 
     return termos.filter(Boolean);
+}
+
+// Versão síncrona e sem rede: só consulta a tabela local. Usada pelo mapa
+// acoplado da linha do tempo (js/timeline-extras.js) pra posicionar vários
+// eventos de uma vez sem bater no geocodificador.
+function coordenadasLocais(lugar) {
+    for (const termo of obterTermosBusca(lugar)) {
+        const coords = obterCoordenadas(termo);
+        if (coords.lat !== 0 || coords.lng !== 0) return coords;
+    }
+    return null;
 }
 
 function buscarCoordenadasPorNome(lugar, nomeEvento) {

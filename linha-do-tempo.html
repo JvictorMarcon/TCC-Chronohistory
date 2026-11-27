@@ -3,6 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
+  <script src="js/config.js"></script>
+  <script src="js/prefs.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>(function(){try{if(localStorage.getItem('chronohistory_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();</script>
   <title>Linha do Tempo — Chronohistory</title>
@@ -15,7 +17,9 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="css/chronohistory.css" />
+  <link rel="stylesheet" href="css/configuracoes.css" />
   <link rel="stylesheet" href="css/map.css" />
+  <link rel="stylesheet" href="css/timeline-extras.css" />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="stylesheet" href="css/tailwind.css" />
   </head>
@@ -103,7 +107,14 @@
     <!-- Filtros -->
     <div class="filter-section">
       <h2 class="filter-title">Filtrar jornada histórica</h2>
-      <div class="filter-grid">
+      <div class="tl-busca">
+        <label class="filter-label" for="tlBusca">Busca livre</label>
+        <input type="search" id="tlBusca" class="filter-input" placeholder="Ex: Cleópatra, pirâmides, guerra…" autocomplete="off" />
+      </div>
+      <div id="tlChips" class="tl-chips" role="group" aria-label="Filtrar por período"></div>
+      <!-- Guarda o período escolhido nos botões acima (o script.js lê este campo) -->
+      <select id="periodoFilter" hidden aria-hidden="true" tabindex="-1"></select>
+      <div class="filter-grid tl-grid-2">
         <div class="lugar-filter-wrapper">
           <label class="filter-label">Local do evento</label>
           <div class="lugar-input-container">
@@ -117,15 +128,12 @@
           <label class="filter-label">Ano ou época</label>
           <input type="text" id="anoFilter" class="filter-input" placeholder="Ex: 476, 1500, 1945, 500 a.C." />
         </div>
-        <div>
-          <label class="filter-label">Período histórico</label>
-          <select id="periodoFilter" class="filter-select"></select>
-        </div>
       </div>
       <div class="filter-actions">
         <button id="limparFiltros" class="btn-clear">Limpar filtros</button>
         <button id="aplicarFiltros" class="btn-apply">Aplicar filtros</button>
       </div>
+      <p id="tlResumo" class="tl-resumo" aria-live="polite" hidden></p>
     </div>
 
     <!-- Linha do Tempo -->
@@ -188,8 +196,11 @@
     </div>
   </div>
 
+  <script src="js/toast.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/configuracoes.js"></script>
   <script src="js/script.js"></script>
+  <script src="js/timeline-extras.js"></script>
   <script src="js/theme.js"></script>
 
   <!-- ═══ MENU MOBILE & PARTÍCULAS MEDIEVAIS ═══ -->

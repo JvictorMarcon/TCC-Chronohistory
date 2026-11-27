@@ -202,12 +202,16 @@ Não há etapa de build para rodar o site: basta servir a pasta por HTTP.
 git clone https://github.com/JvictorMarcon/TCC-Chronohistory.git
 cd TCC-Chronohistory
 
-# Use a porta 5502: é a que a API já libera por padrão (CORS)
 python -m http.server 5502
 # abra http://localhost:5502
 ```
 
-O site usa a API publicada no Render. Para usar um backend próprio, troque a URL `https://backend-tcc-cronohistory.onrender.com` em `js/auth.js`, `js/script.js`, `js/galeria.js`, `login.html`, `cadastro.html`, `esqueci-senha.html` e `adm.html`.
+O site usa a API publicada no Render. Quando o site é aberto em `localhost`, o arquivo `js/config.js` ajuda a testar:
+
+- se o servidor de produção não responder (CORS, sem internet), as chamadas são repetidas automaticamente no **backend local** (`python app.py`, porta 5000) e aparece um selo "Servidor local" no canto da tela;
+- para forçar um lado, abra a página com `?api=local` (ou `?api=local:5001`, se a 5000 estiver ocupada) ou `?api=prod`.
+
+Em produção esse arquivo não faz nada.
 
 > O servidor gratuito do Render dorme quando fica parado. A primeira requisição depois de um tempo sem uso pode demorar alguns segundos.
 
@@ -242,7 +246,11 @@ Crie um arquivo `.env` com estas variáveis:
 | `ADM_USUARIO`, `ADM_SENHA` | Credenciais do administrador |
 | `GEMINI_API_KEY` | Chave do Google Gemini |
 | `RESEND_API_KEY`, `EMAIL_REMETENTE` | Envio do e-mail de recuperação de senha |
-| `FRONTEND_ORIGINS` | Origens liberadas no CORS, separadas por vírgula |
+| `FRONTEND_ORIGINS` | Origens liberadas no CORS, separadas por vírgula (`localhost`, em qualquer porta, já é liberado) |
+
+Favoritos e preferências ficam em duas tabelas próprias. Rode **uma vez** no SQL Editor do Supabase o arquivo `migracoes/001_favoritos_e_preferencias.sql`. Enquanto isso não for feito, o site funciona normalmente e guarda favoritos e preferências só no navegador.
+
+As explicações do botão "Explicar de forma simples" são geradas **uma única vez** (`python gerar_explicacoes.py`, que usa a chave do Gemini) e ficam no arquivo `explicacoes.json` do site. Durante o uso ninguém chama a IA; ao cadastrar eventos novos, rode o script de novo para completar o que falta.
 
 ## API
 
@@ -252,6 +260,10 @@ A documentação interativa fica em [`/apidocs/`](https://backend-tcc-cronohisto
 |---|---|---|
 | `POST` | `/login` · `/logout` | Entrar e sair |
 | `GET` | `/me` | Dados da sessão atual |
+| `PATCH` | `/perfil` | Trocar o nome (logado) |
+| `POST` | `/alterar-senha` | Trocar a senha informando a atual (logado) |
+| `GET` `POST` `DELETE` | `/favoritos` | Listar, adicionar e remover favoritos (logado) |
+| `GET` `PUT` | `/preferencias` | Tamanho da letra, tema e animações (logado) |
 | `POST` | `/cadastro` | Criar conta |
 | `POST` | `/esqueci-senha` · `/resetar-senha` | Pedir e usar o código de recuperação |
 | `GET` | `/eventos` | Lista os eventos da linha do tempo |

@@ -3,6 +3,7 @@
 // ============================================
 
 const API_BASE = 'https://backend-tcc-cronohistory.onrender.com';
+const FILTROS_VALIDOS = ['todos', 'pre-historia', 'idade-antiga', 'idade-media', 'idade-moderna', 'idade-contemporanea'];
 
 // ── Estado Global ─────────────────────────
 let todosEventos = [];
@@ -10,6 +11,18 @@ let eventosFiltrados = [];
 let filtroAtual = 'todos';
 let buscaAtual = '';
 let galeriaEventoAtivo = null;
+let temaAtual = 'todos';
+let vistaAtual = 'grade'; // 'grade' | 'mosaico'
+
+// Preferências salvas por js/galeria-extras.js (período, tema e modo de visualização)
+try {
+    const prefsSalvas = JSON.parse(localStorage.getItem('chronohistory_gal_prefs_v1') || 'null');
+    if (prefsSalvas) {
+        if (FILTROS_VALIDOS.includes(prefsSalvas.periodo)) filtroAtual = prefsSalvas.periodo;
+        temaAtual = prefsSalvas.tema || 'todos';
+        vistaAtual = prefsSalvas.vista === 'mosaico' ? 'mosaico' : 'grade';
+    }
+} catch (_) { /* sem preferências: usa o padrão */ }
 
 // ── Acervo Oficial Completo de Imagens Históricas (100 Obras da Wikipédia) ──
 const ACERVO_HISTORICO_DEFAULT = [
@@ -524,7 +537,8 @@ function renderGaleria() {
             (e.periodoNome || '').toLowerCase().includes(buscaAtual) ||
             (e.lugar || '').toLowerCase().includes(buscaAtual) ||
             (e.ano || '').toLowerCase().includes(buscaAtual);
-        return matchPeriodo && matchBusca;
+        const matchTema = typeof window.gxTemaConfere === 'function' ? window.gxTemaConfere(e, temaAtual) : true;
+        return matchPeriodo && matchBusca && matchTema;
     });
 
     if (contador) {
@@ -532,17 +546,23 @@ function renderGaleria() {
     }
 
     grid.innerHTML = '';
+    grid.classList.toggle('gx-mosaico', vistaAtual === 'mosaico');
 
     if (eventosFiltrados.length === 0) {
         if (semResultados) semResultados.classList.remove('hidden');
+        document.dispatchEvent(new CustomEvent('galeria:renderizada'));
         return;
     }
     if (semResultados) semResultados.classList.add('hidden');
 
     eventosFiltrados.forEach((evento, index) => {
         const card = criarCardGaleria(evento, index);
+        // entrada escalonada dos cards (só os primeiros, pra não arrastar a animação)
+        card.style.setProperty('--i', Math.min(index, 14));
+        card.classList.add('gx-entra');
         grid.appendChild(card);
     });
+    document.dispatchEvent(new CustomEvent('galeria:renderizada'));
 }
 
 // ============================================
@@ -676,6 +696,7 @@ function abrirDetalhe(globalId) {
         modal.classList.add('flex');
         document.body.style.overflow = 'hidden';
     }
+    document.dispatchEvent(new CustomEvent('galeria:detalhe', { detail: evento }));
 }
 
 function fecharDetalhe() {
@@ -698,6 +719,7 @@ function abrirZoom(src, alt) {
     zoomImagem.alt = alt || '';
     zoomImagem.classList.remove('zoomed');
     zoomModal.classList.remove('hidden');
+    document.dispatchEvent(new CustomEvent('galeria:zoom-aberto'));
 }
 
 function fecharZoom() {
@@ -706,6 +728,7 @@ function fecharZoom() {
     if (!zoomModal) return;
     zoomModal.classList.add('hidden');
     if (zoomImagem) zoomImagem.classList.remove('zoomed');
+    document.dispatchEvent(new CustomEvent('galeria:zoom-fechado'));
 }
 
 // ============================================
@@ -716,10 +739,13 @@ function checkUrlParams() {
     const eventoId = params.get('evento');
     if (eventoId) {
         setTimeout(() => {
-            const evento = todosEventos.find(
-                e => e.globalId === eventoId || e.nome.toLowerCase().includes(eventoId.toLowerCase())
-            );
+            // nome exato primeiro (links compartilhados), depois "contém" — sem diferenciar acentos
+            const n = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+            const alvo = n(eventoId);
+            const evento = todosEventos.find(e => e.globalId === eventoId || n(e.nome) === alvo)
+                || todosEventos.find(e => n(e.nome).includes(alvo));
             if (evento) abrirDetalhe(evento.globalId);
+            else if (window.toast) window.toast.aviso('Não encontramos essa imagem na galeria.');
         }, 300);
     }
 }
@@ -790,12 +816,7 @@ function setupEventListeners() {
         });
     }
 
-    const zoomImagem = document.getElementById('zoomImagem');
-    if (zoomImagem) {
-        zoomImagem.addEventListener('click', () => {
-            zoomImagem.classList.toggle('zoomed');
-        });
-    }
+    // Ampliar/reduzir, arrastar e roda do mouse: ver js/galeria-extras.js
 }
 
 function escapeHtml(text) {
