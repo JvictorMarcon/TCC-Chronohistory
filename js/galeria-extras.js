@@ -4,6 +4,7 @@
    todosEventos, eventosFiltrados, renderGaleria, abrirDetalhe, abrirZoom...).
 
    • Menu de tema (classificação por palavras-chave), "Limpar filtros" e modo Mosaico
+   • Celular: botão "Filtros" que abre um painel de baixo para cima (período e tema)
    • Setas, teclado e deslizar para trocar de imagem (modal e zoom)
    • Zoom com roda do mouse, arrastar e pinça
    • "Ver na linha do tempo" e "Copiar link" de cada imagem
@@ -88,6 +89,7 @@
         $$('.gx-vista button').forEach(function (b) {
             b.setAttribute('aria-pressed', b.getAttribute('data-vista') === vistaAtual ? 'true' : 'false');
         });
+        atualizarFolhaFiltros();
     }
     function abrirMenuTema() {
         $('#gxTemaMenu').hidden = false;
@@ -342,6 +344,67 @@
             else document.documentElement.requestFullscreen();
         } catch (_) { avisar('Seu navegador não permite tela cheia aqui.', 'aviso'); }
     }
+    // ── painel de filtros do celular ────────────────────────
+    // Em telas estreitas as abas de período ficavam cortadas e o menu de tema era difícil de usar.
+    // Lá aparece só o botão "Filtros", que abre este painel com botões grandes para o toque.
+    var folha = null;
+    function montarFolhaFiltros() {
+        folha = document.createElement('div');
+        folha.className = 'gx-folha';
+        folha.innerHTML =
+            '<div class="gx-folha-caixa" role="dialog" aria-modal="true" aria-labelledby="gxFolhaTitulo">' +
+            '<div class="gx-folha-topo"><h2 id="gxFolhaTitulo">Filtros</h2><button type="button" class="gx-folha-fechar" aria-label="Fechar">×</button></div>' +
+            '<div class="gx-folha-corpo"><h3>Período</h3><div class="gx-folha-lista" id="gxFolhaPeriodos"></div>' +
+            '<h3>Tema</h3><div class="gx-folha-lista" id="gxFolhaTemas"></div></div>' +
+            '<div class="gx-folha-rodape"><button type="button" class="gx-folha-limpar">Limpar</button><button type="button" class="gx-folha-ver" id="gxFolhaVer">Ver imagens</button></div></div>';
+        document.body.appendChild(folha);
+        folha.addEventListener('click', function (e) {
+            if (e.target === folha || e.target.closest('.gx-folha-fechar') || e.target.closest('.gx-folha-ver')) { fecharFolhaFiltros(); return; }
+            var p = e.target.closest('[data-p]'), t = e.target.closest('[data-t]');
+            if (p) filtroAtual = p.getAttribute('data-p');
+            else if (t) temaAtual = t.getAttribute('data-t');
+            else if (e.target.closest('.gx-folha-limpar')) { filtroAtual = 'todos'; temaAtual = 'todos'; buscaAtual = ''; var campo = $('#galeriaSearch'); if (campo) campo.value = ''; }
+            else return;
+            renderGaleria(); sincronizarBotoes(); salvarPrefs();
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && folha.classList.contains('gx-on')) fecharFolhaFiltros(); });
+        window.addEventListener('resize', function () { if (window.innerWidth > 720) fecharFolhaFiltros(); });
+        $('#gxFiltrosBtn').addEventListener('click', abrirFolhaFiltros);
+    }
+    function preencherFolhaFiltros() {
+        var periodos = $$('.gx-abas [data-filtro]').map(function (b) {
+            return '<button type="button" class="gx-folha-op" data-p="' + b.getAttribute('data-filtro') + '" aria-pressed="false">' + esc(b.textContent) + '</button>';
+        }).join('');
+        $('#gxFolhaPeriodos').innerHTML = periodos;
+        var temas = '<button type="button" class="gx-folha-op" data-t="todos" aria-pressed="false">Todos os temas</button>';
+        TEMAS.forEach(function (t) {
+            var n = todosEventos.filter(function (e) { return temasDe(e).indexOf(t.id) !== -1; }).length;
+            if (n) temas += '<button type="button" class="gx-folha-op" data-t="' + t.id + '" aria-pressed="false">' + t.nome + '<span class="gx-n">' + n + '</span></button>';
+        });
+        $('#gxFolhaTemas').innerHTML = temas;
+    }
+    function atualizarFolhaFiltros() {
+        var ativos = (filtroAtual !== 'todos' ? 1 : 0) + (temaAtual !== 'todos' ? 1 : 0);
+        var badge = $('#gxFiltrosBadge');
+        if (badge) { badge.textContent = ativos; badge.hidden = !ativos; }
+        if (!folha) return;
+        $$('[data-p]', folha).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-p') === filtroAtual ? 'true' : 'false'); });
+        $$('[data-t]', folha).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-t') === temaAtual ? 'true' : 'false'); });
+        var n = eventosFiltrados.length;
+        $('#gxFolhaVer').textContent = n ? 'Ver ' + n + (n === 1 ? ' imagem' : ' imagens') : 'Nenhuma imagem';
+    }
+    function abrirFolhaFiltros() {
+        preencherFolhaFiltros();
+        atualizarFolhaFiltros();
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(function () { folha.classList.add('gx-on'); });
+    }
+    function fecharFolhaFiltros() {
+        if (!folha || !folha.classList.contains('gx-on')) return;
+        folha.classList.remove('gx-on');
+        document.body.style.overflow = '';
+    }
+
     // ── ligações ────────────────────────────────────────────
     document.addEventListener('galeria:renderizada', function () { construirTemas(); atualizarStatus(); });
     document.addEventListener('galeria:detalhe', function (e) { aoAbrirDetalhe(e.detail); });
@@ -350,6 +413,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         ligarZoom();
+        montarFolhaFiltros();
         montarApresentacao();
         construirTemas();
 

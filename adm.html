@@ -1711,9 +1711,17 @@
                     type="text"
                     id="searchImagemInput"
                     placeholder="Buscar por título ou artista..."
-                    onkeyup="renderizarImagens()"
+                    oninput="renderizarImagens()"
                   />
                 </div>
+                <select id="filterPeriodoImagem" class="filter-select" aria-label="Filtrar obras por período" onchange="renderizarImagens()">
+                  <option value="">Todos os períodos</option>
+                  <option value="Pré-História">Pré-História</option>
+                  <option value="Idade Antiga">Idade Antiga</option>
+                  <option value="Idade Média">Idade Média</option>
+                  <option value="Idade Moderna">Idade Moderna</option>
+                  <option value="Idade Contemporânea">Idade Contemporânea</option>
+                </select>
               </div>
               <div class="gallery-grid" id="gridImagens">
                 <div class="empty-box" style="grid-column: 1/-1">
@@ -2683,16 +2691,18 @@
           .toLowerCase()
           .trim();
 
+        const periodoImg = document.getElementById("filterPeriodoImagem")?.value || "";
         const filtradas = cacheImagens.filter(
           (img) =>
-            (img.titulo || "").toLowerCase().includes(search) ||
-            (img.pintor || "").toLowerCase().includes(search) ||
-            (img.periodo || "").toLowerCase().includes(search),
+            (!periodoImg || semAcento(img.periodo) === semAcento(periodoImg)) &&
+            ((img.titulo || "").toLowerCase().includes(search) ||
+              (img.pintor || "").toLowerCase().includes(search) ||
+              (img.periodo || "").toLowerCase().includes(search)),
         );
 
         if (filtradas.length === 0) {
           grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1">
-            ${cacheImagens.length === 0 ? "Aguardando obras da galeria..." : "Nenhuma obra encontrada para esta busca."}
+            ${cacheImagens.length === 0 ? "Aguardando obras da galeria..." : "Nenhuma obra encontrada com esses filtros."}
           </div>`;
           return;
         }
@@ -3035,6 +3045,7 @@
             return;
           }
           favDados = json;
+          Object.keys(quemCache).forEach((k) => delete quemCache[k]);
           renderizarFavoritos();
         } catch (e) {
           favDados = null;
@@ -3073,7 +3084,8 @@
             const pos = i + 1;
             const pct = Math.max(4, Math.round((r.total / maximo) * 100));
             return `
-            <li class="rank-item ${pos <= 3 ? "rank-" + pos : ""}">
+            <li class="rank-item ${pos <= 3 ? "rank-" + pos : ""}" data-chave="${escHtml(r.chave)}"
+                onclick="if (!event.target.closest('.rank-quem')) alternarQuemFavoritou(this.querySelector('.rank-abrir'))">
               <span class="rank-pos">${pos}</span>
               <div class="rank-info">
                 <strong>${escHtml(r.nome)}</strong>
@@ -3085,9 +3097,64 @@
               </div>
               <div class="rank-barra" role="img" aria-label="${r.total} favoritos"><i style="width:${pct}%"></i></div>
               <span class="rank-total"><b>${r.total}</b><small>${r.total === 1 ? "favorito" : "favoritos"}</small></span>
+              <button type="button" class="rank-abrir" aria-expanded="false" aria-label="Ver quem favoritou ${escHtml(r.nome)}" title="Ver quem favoritou"
+                onclick="event.stopPropagation(); alternarQuemFavoritou(this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="rank-quem" hidden></div>
             </li>`;
           })
           .join("");
+      }
+
+      // ─── QUEM FAVORITOU CADA EVENTO (carregado só quando a linha é aberta) ───
+      const quemCache = {};
+
+      function htmlQuemFavoritou(lista) {
+        if (!lista.length)
+          return '<span class="rank-quem-msg">Nenhum usuário encontrado (as contas podem ter sido excluídas).</span>';
+        return `<div class="rank-quem-lista">${lista
+          .map(
+            (u) => `<span class="quem-chip"><span class="quem-avatar">${escHtml((u.nome || u.user || "?").charAt(0).toUpperCase())}</span>
+              <span><strong>${escHtml(u.nome || u.user)}</strong><small>@${escHtml(u.user)}</small></span></span>`,
+          )
+          .join("")}</div>`;
+      }
+
+      async function alternarQuemFavoritou(botao) {
+        if (!botao) return;
+        const item = botao.closest(".rank-item");
+        const caixa = item.querySelector(".rank-quem");
+        const abrir = caixa.hidden;
+        caixa.hidden = !abrir;
+        botao.setAttribute("aria-expanded", String(abrir));
+        item.classList.toggle("aberto", abrir);
+        if (!abrir) return;
+
+        const chave = item.dataset.chave;
+        if (quemCache[chave]) {
+          caixa.innerHTML = htmlQuemFavoritou(quemCache[chave]);
+          return;
+        }
+        caixa.innerHTML = '<span class="rank-quem-msg">Carregando…</span>';
+        try {
+          const res = await fetchComTimeout(
+            `${API_URL}/admin/favoritos/usuarios?chave=${encodeURIComponent(chave)}`,
+            { headers: getAuthHeaders(), credentials: "include" },
+            15000,
+          );
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok)
+            throw new Error(
+              res.status === 403
+                ? "Entre novamente como administrador para ver isto."
+                : json.message || `Falha ao carregar (HTTP ${res.status})`,
+            );
+          quemCache[chave] = json.usuarios || [];
+          caixa.innerHTML = htmlQuemFavoritou(quemCache[chave]);
+        } catch (e) {
+          caixa.innerHTML = `<span class="rank-quem-msg erro">${escHtml(e.message)}</span>`;
+        }
       }
 
       // ─── TEMA CLARO / ESCURO DO PAINEL ───

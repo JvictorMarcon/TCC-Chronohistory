@@ -302,11 +302,27 @@
     cursor: pointer;
 }
 
+.gx-filtros-btn { display: none; }
+.gx-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--seal);
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+.gx-badge[hidden] { display: none; }
 @media (max-width: 720px) {
     .gx-acoes { width: 100%; justify-content: space-between; }
-    .gx-linha-filtros { flex-direction: column; align-items: stretch; gap: 0.4rem; }
-    .gx-tema { padding: 0 0 0.6rem; }
-    .gx-tema-menu { left: 0; right: auto; }
+    /* no celular os filtros ficam num painel que sobe de baixo (botão "Filtros"), não em abas cortadas */
+    .gx-linha-filtros { display: none; }
+    .gx-filtros-btn { display: inline-flex; }
+    .gx-barra { padding-bottom: 0.9rem; }
 }
 
 /* ── GRADE DE CARDS ─────────────────────────────────────── */
@@ -806,6 +822,7 @@
 :root[data-theme="light"] .gx-tema-menu button { color: var(--ink); }
 :root[data-theme="light"] .gx-tema-menu button[aria-selected="true"] { color: #8B6914; }
 :root[data-theme="light"] .gx-status { color: rgba(26, 20, 16, 0.7); }
+:root[data-theme="light"] .gx-badge { color: var(--ink); }
 :root[data-theme="light"] .gx-status button { color: #8B6914; }
 
 :root[data-theme="light"] .sem-resultados,
