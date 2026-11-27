@@ -2054,6 +2054,7 @@
       let cacheEventos = [];
       let cacheImagens = [];
       let cacheUsuarios = [];
+      let usuariosErro = "";
       let retryTimer = null;
 
       // ─── AUTH HEADERS ───
@@ -2424,6 +2425,9 @@
           lista = rawUsers.data;
 
         if (lista.length > 0) return lista;
+        // Em produção, lista vazia é lista vazia: dados de exemplo aqui pareceriam usuários de verdade
+        // (e o administrador tentaria redefinir/excluir gente que não existe).
+        if (!ehAmbienteLocal()) return [];
 
         // Roster representativo com a conta de admin e alunos
         const userLogado = JSON.parse(
@@ -2558,13 +2562,21 @@
             if (json && (json.usuarios || Array.isArray(json))) {
               rawUsuarios = json;
               conectouRender = true;
+              usuariosErro = "";
             }
+          } else {
+            usuariosErro =
+              res.status === 401 || res.status === 403
+                ? "O servidor não confirmou a sua sessão de administrador. Saia e entre de novo (se o problema continuar, o navegador pode estar bloqueando cookies de terceiros)."
+                : `Não foi possível carregar os usuários (erro ${res.status}).`;
           }
         } catch (err) {
           console.warn("API /admin/usuarios indisponível:", err.message);
+          usuariosErro = "Não foi possível falar com o servidor para carregar os usuários.";
         }
 
         cacheUsuarios = normalizarUsuarios(rawUsuarios);
+        if (usuariosErro && cacheUsuarios.length === 0) mostrarToast(usuariosErro, "error");
 
         // Atualização da UI
         if (conectouRender) {
@@ -2796,7 +2808,7 @@
 
         if (lista.length === 0) {
           tbody.innerHTML = `<tr><td colspan="6" class="empty-box">
-            ${cacheUsuarios.length === 0 ? "Aguardando a lista de usuários..." : "Nenhum usuário encontrado com esses filtros."}
+            ${cacheUsuarios.length === 0 ? escHtml(usuariosErro || "Aguardando a lista de usuários...") : "Nenhum usuário encontrado com esses filtros."}
           </td></tr>`;
           return;
         }
@@ -2860,12 +2872,12 @@
         if (!usuarioAlvo) return;
         const botao = document.getElementById("rsGerar");
         botao.disabled = true;
-        botao.textContent = "Gerando…";
+        botao.textContent = "Gerando… (pode demorar se o servidor estiver acordando)";
         try {
           const res = await fetchComTimeout(
             `${API_URL}/admin/usuarios/${encodeURIComponent(usuarioAlvo.id)}/redefinir-senha`,
             { method: "POST", headers: getAuthHeaders(), credentials: "include" },
-            15000,
+            45000,
           );
           const json = await res.json().catch(() => ({}));
           if (!res.ok)
@@ -2885,7 +2897,7 @@
           renderizarUsuarios();
           mostrarToast("Senha redefinida. Copie e entregue à pessoa.");
         } catch (e) {
-          mostrarToast(e.message, "error");
+          mostrarToast(mensagemDeFalha(e), "error");
           botao.disabled = false;
           botao.textContent = "Gerar senha temporária";
         }
@@ -2951,7 +2963,7 @@
               credentials: "include",
               body: JSON.stringify({ confirmar_usuario: usuarioAlvo.user }),
             },
-            15000,
+            45000,
           );
           const json = await res.json().catch(() => ({}));
           if (!res.ok)
@@ -2966,7 +2978,7 @@
           fecharModal("modalExcluirUsuario");
           atualizarInterface();
         } catch (e) {
-          mostrarToast(e.message, "error");
+          mostrarToast(mensagemDeFalha(e), "error");
           botao.disabled = false;
         } finally {
           botao.textContent = "Excluir definitivamente";
@@ -3155,6 +3167,23 @@
         } catch (e) {
           caixa.innerHTML = `<span class="rank-quem-msg erro">${escHtml(e.message)}</span>`;
         }
+      }
+
+      function ehAmbienteLocal() {
+        return (
+          window.location.protocol === "file:" ||
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1"
+        );
+      }
+
+      // Traduz falhas técnicas (rede, tempo esgotado) em algo que o administrador entende
+      function mensagemDeFalha(e) {
+        if (e && e.name === "AbortError")
+          return "O servidor demorou para responder (ele pode estar acordando). Tente de novo em alguns segundos.";
+        if (e instanceof TypeError)
+          return "Não foi possível falar com o servidor. Verifique a internet e tente de novo.";
+        return (e && e.message) || "Algo deu errado. Tente de novo.";
       }
 
       // ─── TEMA CLARO / ESCURO DO PAINEL ───

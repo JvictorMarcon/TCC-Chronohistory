@@ -278,6 +278,8 @@ A documentação interativa fica em [`/apidocs/`](https://backend-tcc-cronohisto
 | `GET` | `/admin/favoritos/usuarios?chave=` | Quem favoritou um evento: nome e usuário, nunca senha ou e-mail (admin) |
 | `POST` | `/admin/usuarios/<id>/redefinir-senha` | Gera uma senha temporária aleatória e liga o aviso obrigatório de troca para a pessoa (admin) |
 | `DELETE` | `/admin/usuarios/<id>` | Exclui um usuário, com confirmação pelo nome de usuário (admin) |
+
+> As rotas `/admin/*` aceitam o cookie de sessão **ou** o token do administrador (`Authorization: Bearer`). O token garante que o painel funcione mesmo em navegadores que bloqueiam cookies de terceiros (site na Vercel, API no Render).
 | `GET` | `/health` | Verificação rápida, sem banco de dados |
 
 ## Desempenho
