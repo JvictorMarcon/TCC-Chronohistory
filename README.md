@@ -274,6 +274,7 @@ A documentação interativa fica em [`/apidocs/`](https://backend-tcc-cronohisto
 | `GET` | `/imagens` | Lista as obras da galeria |
 | `POST` `PATCH` `DELETE` | `/imagens` · `/imagens/<id>` | Gerenciar a galeria (admin) |
 | `GET` | `/admin/stats` · `/admin/usuarios` | Estatísticas e lista de usuários (admin) |
+| `GET` | `/admin/favoritos` | Ranking dos eventos mais favoritados, só com contagens (admin) |
 | `POST` | `/admin/usuarios/<id>/redefinir-senha` | Gera uma senha temporária aleatória e liga o aviso obrigatório de troca para a pessoa (admin) |
 | `DELETE` | `/admin/usuarios/<id>` | Exclui um usuário, com confirmação pelo nome de usuário (admin) |
 | `GET` | `/health` | Verificação rápida, sem banco de dados |
