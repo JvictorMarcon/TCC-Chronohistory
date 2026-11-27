@@ -732,7 +732,9 @@
         var params = new URLSearchParams(window.location.search);
         var alvo = params.get('evento');
         if (!alvo && /^#evento=/.test(window.location.hash)) alvo = decodeURIComponent(window.location.hash.slice(8));
-        if (alvo) alvoLink = alvo; else restaurarPrefs();
+        if (alvo) alvoLink = alvo;
+        else if (params.get('favoritos')) { estado.soFav = true; }   // vindo de "Ver favoritos" nas configurações
+        else restaurarPrefs();
         construirChips();
         estado.iniciado = true;
         sincronizarFavoritos();

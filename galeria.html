@@ -93,62 +93,52 @@
       <!-- ── HERO ── -->
       <div class="galeria-hero">
         <h1 class="galeria-hero-titulo">Galeria <span>Histórica</span></h1>
-        <p class="galeria-hero-desc">
-          Explore imagens relacionadas aos principais acontecimentos
-          históricos presentes na Linha do Tempo.
-        </p>
+        <p class="galeria-hero-desc">Imagens dos principais acontecimentos da Linha do Tempo.</p>
       </div>
 
-      <!-- ── BUSCA ── -->
-      <div class="galeria-busca-wrapper">
-        <input type="text" id="galeriaSearch" class="galeria-busca-input"
-          placeholder="Pesquisar eventos, períodos, locais..." autocomplete="off"
-          aria-label="Pesquisar eventos históricos" />
-      </div>
-
-      <!-- ── FILTROS ── -->
-      <div class="galeria-filtros-header">
-        <span class="galeria-filtros-label">Filtrar por período</span>
-        <!-- contador mantido no DOM (o JS escreve nele), só não aparece mais na tela -->
-        <p class="galeria-contador-texto sr-only">
-          Exibindo <span id="contadorEventos">0 eventos</span>
-        </p>
-      </div>
-      <div class="galeria-filtros" role="group" aria-label="Filtrar por período histórico">
-        <button class="filtro-btn filtro-ativo" data-filtro="todos" aria-pressed="true">
-          Todos
-        </button>
-        <button class="filtro-btn" data-filtro="pre-historia" aria-pressed="false">
-          Pré-História
-        </button>
-        <button class="filtro-btn" data-filtro="idade-antiga" aria-pressed="false">
-          Idade Antiga
-        </button>
-        <button class="filtro-btn" data-filtro="idade-media" aria-pressed="false">
-          Idade Média
-        </button>
-        <button class="filtro-btn" data-filtro="idade-moderna" aria-pressed="false">
-          Idade Moderna
-        </button>
-        <button class="filtro-btn" data-filtro="idade-contemporanea" aria-pressed="false">
-          Idade Contemporânea
-        </button>
-      </div>
-
-      <!-- ── TEMAS + FERRAMENTAS (js/galeria-extras.js) ── -->
-      <div class="galeria-filtros-header">
-        <span class="galeria-filtros-label">Filtrar por tema</span>
-      </div>
-      <div class="galeria-filtros" id="gxTemas" role="group" aria-label="Filtrar por tema"></div>
-
-      <div class="gx-ferramentas">
-        <div class="gx-vista" role="group" aria-label="Modo de visualização">
-          <button type="button" class="filtro-btn filtro-ativo" data-vista="grade" aria-pressed="true">Grade</button>
-          <button type="button" class="filtro-btn" data-vista="mosaico" aria-pressed="false">Mosaico</button>
+      <!-- ── BARRA DE BUSCA E FILTROS ── -->
+      <div class="gx-barra">
+        <div class="gx-linha">
+          <label class="gx-busca">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="galeriaSearch" placeholder="Buscar por evento, período ou local" autocomplete="off"
+              aria-label="Pesquisar eventos históricos" />
+          </label>
+          <div class="gx-acoes">
+            <div class="gx-vista" role="group" aria-label="Modo de visualização">
+              <button type="button" data-vista="grade" aria-pressed="true" aria-label="Grade" title="Grade">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              </button>
+              <button type="button" data-vista="mosaico" aria-pressed="false" aria-label="Mosaico" title="Mosaico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="11" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="3" y="17" width="7" height="4" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/></svg>
+              </button>
+            </div>
+            <button type="button" class="gx-acao" id="gxApresentar" title="Passar as imagens em tela cheia">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Apresentar</span>
+            </button>
+          </div>
         </div>
-        <button type="button" class="filtro-btn" id="gxQuiz">Quiz: que época é essa?</button>
-        <button type="button" class="filtro-btn" id="gxApresentar">Modo apresentação</button>
+        <div class="gx-linha gx-linha-filtros">
+          <div class="gx-abas" role="group" aria-label="Filtrar por período histórico">
+            <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-filtro="pre-historia" aria-pressed="false">Pré-História</button>
+            <button type="button" data-filtro="idade-antiga" aria-pressed="false">Idade Antiga</button>
+            <button type="button" data-filtro="idade-media" aria-pressed="false">Idade Média</button>
+            <button type="button" data-filtro="idade-moderna" aria-pressed="false">Idade Moderna</button>
+            <button type="button" data-filtro="idade-contemporanea" aria-pressed="false">Idade Contemporânea</button>
+          </div>
+          <div class="gx-tema">
+            <button type="button" class="gx-tema-btn" id="gxTemaBtn" aria-haspopup="listbox" aria-expanded="false" data-ativo="false">
+              <span>Tema</span><strong id="gxTemaAtual">Todos</strong>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <ul class="gx-tema-menu" id="gxTemaMenu" role="listbox" aria-label="Filtrar por tema" hidden></ul>
+          </div>
+        </div>
       </div>
+      <p class="gx-status" id="gxStatus" aria-live="polite" hidden></p>
+      <!-- contagem só para leitores de tela (o JS escreve nela) -->
+      <p class="galeria-contador-texto sr-only">Exibindo <span id="contadorEventos">0 eventos</span></p>
 
       <!-- ── GRADE ── -->
       <div id="galeriaGrid" class="galeria-grid">

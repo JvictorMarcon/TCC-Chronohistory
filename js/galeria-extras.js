@@ -3,19 +3,17 @@
    Carregado depois de js/galeria.js (usa as variáveis e funções dele:
    todosEventos, eventosFiltrados, renderGaleria, abrirDetalhe, abrirZoom...).
 
-   • Filtro por tema (classificação por palavras-chave) + modo Mosaico
+   • Menu de tema (classificação por palavras-chave), "Limpar filtros" e modo Mosaico
    • Setas, teclado e deslizar para trocar de imagem (modal e zoom)
    • Zoom com roda do mouse, arrastar e pinça
    • "Ver na linha do tempo" e "Copiar link" de cada imagem
-   • Quiz "que época é essa?"
-   • Modo apresentação (tela cheia, automático, som ambiente opcional)
+   • Modo apresentação (tela cheia, passa as imagens sozinho)
    • Preferências salvas neste navegador
    ============================================================ */
 (function () {
     'use strict';
 
     var CH_PREFS = 'chronohistory_gal_prefs_v1';
-    var CH_QUIZ = 'chronohistory_gal_quiz_v1';
 
     function $(s, r) { return (r || document).querySelector(s); }
     function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -31,7 +29,7 @@
     }
     var reduzMovimento = queroMenosMovimento();
     document.addEventListener('chronohistory:prefs', function () { reduzMovimento = queroMenosMovimento(); });
-    var modoAtivo = null; // 'quiz' | 'apres' | null
+    var modoAtivo = null; // 'apres' | null
 
     // ── temas (classificação aproximada por palavras-chave) ──
     var TEMAS = [
@@ -56,35 +54,65 @@
 
     var assinaturaTemas = '';
     function construirTemas() {
-        var box = $('#gxTemas');
-        if (!box) return;
+        var menu = $('#gxTemaMenu');
+        if (!menu) return;
         var assinatura = todosEventos.length + '|' + (todosEventos[0] ? todosEventos[0].globalId : '');
         if (assinatura !== assinaturaTemas) {
             assinaturaTemas = assinatura;
-            var html = '<button type="button" class="filtro-btn" data-tema="todos" aria-pressed="false">Todos</button>';
+            var html = '<li><button type="button" role="option" data-tema="todos">Todos os temas</button></li>';
             TEMAS.forEach(function (t) {
                 var n = todosEventos.filter(function (e) { return temasDe(e).indexOf(t.id) !== -1; }).length;
-                if (n) html += '<button type="button" class="filtro-btn" data-tema="' + t.id + '" aria-pressed="false">' + t.nome + '<span class="gx-n">' + n + '</span></button>';
+                if (n) html += '<li><button type="button" role="option" data-tema="' + t.id + '"><span>' + t.nome + '</span><span class="gx-n">' + n + '</span></button></li>';
             });
-            box.innerHTML = html;
+            menu.innerHTML = html;
         }
         sincronizarBotoes();
     }
+    function nomeDoTema(id) {
+        var t = TEMAS.filter(function (x) { return x.id === id; })[0];
+        return t ? t.nome : 'Todos';
+    }
+    // aria-pressed é a única fonte de verdade do que está selecionado (o CSS lê dele)
     function sincronizarBotoes() {
-        $$('#gxTemas .filtro-btn').forEach(function (b) {
-            var on = b.getAttribute('data-tema') === temaAtual;
-            b.classList.toggle('filtro-ativo', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        $$('#gxTemaMenu button').forEach(function (b) {
+            b.setAttribute('aria-selected', b.getAttribute('data-tema') === temaAtual ? 'true' : 'false');
         });
-        $$('.galeria-filtros .filtro-btn[data-filtro]').forEach(function (b) {
-            var on = b.getAttribute('data-filtro') === filtroAtual;
-            b.classList.toggle('filtro-ativo', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var botaoTema = $('#gxTemaBtn');
+        if (botaoTema) {
+            $('#gxTemaAtual').textContent = nomeDoTema(temaAtual);
+            botaoTema.setAttribute('data-ativo', temaAtual !== 'todos' ? 'true' : 'false');
+        }
+        $$('[data-filtro]').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-filtro') === filtroAtual ? 'true' : 'false');
         });
-        $$('.gx-vista .filtro-btn').forEach(function (b) {
-            var on = b.getAttribute('data-vista') === vistaAtual;
-            b.classList.toggle('filtro-ativo', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        $$('.gx-vista button').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-vista') === vistaAtual ? 'true' : 'false');
+        });
+    }
+    function abrirMenuTema() {
+        $('#gxTemaMenu').hidden = false;
+        $('#gxTemaBtn').setAttribute('aria-expanded', 'true');
+    }
+    function fecharMenuTema() {
+        var menu = $('#gxTemaMenu');
+        if (!menu || menu.hidden) return;
+        menu.hidden = true;
+        $('#gxTemaBtn').setAttribute('aria-expanded', 'false');
+    }
+    // "N imagens · Limpar filtros": só aparece quando há algum filtro ou busca ativos
+    function atualizarStatus() {
+        var el = $('#gxStatus');
+        if (!el) return;
+        var ativo = filtroAtual !== 'todos' || temaAtual !== 'todos' || buscaAtual !== '';
+        if (!ativo) { el.hidden = true; el.innerHTML = ''; return; }
+        var n = eventosFiltrados.length;
+        el.hidden = false;
+        el.innerHTML = '<span><b>' + n + '</b> ' + (n === 1 ? 'imagem encontrada' : 'imagens encontradas') + '</span>' +
+            '<button type="button" id="gxLimpar">Limpar filtros</button>';
+        $('#gxLimpar').addEventListener('click', function () {
+            filtroAtual = 'todos'; temaAtual = 'todos'; buscaAtual = '';
+            var campo = $('#galeriaSearch'); if (campo) campo.value = '';
+            renderGaleria(); sincronizarBotoes(); salvarPrefs();
         });
     }
     function salvarPrefs() { gravarLS(CH_PREFS, { periodo: filtroAtual, tema: temaAtual, vista: vistaAtual }); }
@@ -215,93 +243,9 @@
         } else avisar('Seu navegador não permite copiar automaticamente. Link: ' + url, 'aviso');
     }
 
-    // ── quiz ────────────────────────────────────────────────
-    var ERAS = [
-        { id: 'pre-historia', nome: 'Pré-História' }, { id: 'idade-antiga', nome: 'Idade Antiga' },
-        { id: 'idade-media', nome: 'Idade Média' }, { id: 'idade-moderna', nome: 'Idade Moderna' },
-        { id: 'idade-contemporanea', nome: 'Idade Contemporânea' }
-    ];
-    function eraDe(ev) {
-        for (var i = 0; i < ERAS.length; i++) if (matchFiltro(ev, ERAS[i].id)) return ERAS[i].id;
-        return null;
-    }
-    var quizEl, Q = null;
-    function montarQuiz() {
-        quizEl = document.createElement('div');
-        quizEl.className = 'gx-overlay';
-        quizEl.setAttribute('role', 'dialog');
-        quizEl.setAttribute('aria-modal', 'true');
-        quizEl.setAttribute('aria-label', 'Quiz: que época é essa?');
-        quizEl.innerHTML = '<div class="gx-quiz-caixa"><button type="button" class="gx-fechar" id="gxQuizFechar" aria-label="Fechar quiz">×</button><div id="gxQuizCorpo"></div></div>';
-        document.body.appendChild(quizEl);
-        $('#gxQuizFechar').addEventListener('click', fecharQuiz);
-        quizEl.addEventListener('click', function (e) { if (e.target === quizEl) fecharQuiz(); });
-    }
-    function embaralhar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    function abrirQuiz() {
-        var pool = todosEventos.filter(function (e) { return e.imagem && eraDe(e); });
-        if (pool.length < 4) { avisar('Ainda há poucas imagens para montar o quiz.', 'aviso'); return; }
-        Q = { fila: embaralhar(pool).slice(0, 10), i: 0, acertos: 0, respondeu: false };
-        modoAtivo = 'quiz';
-        quizEl.classList.add('gx-on');
-        document.body.style.overflow = 'hidden';
-        rodadaQuiz();
-    }
-    function fecharQuiz() {
-        quizEl.classList.remove('gx-on');
-        document.body.style.overflow = '';
-        modoAtivo = null; Q = null;
-    }
-    function rodadaQuiz() {
-        var ev = Q.fila[Q.i];
-        Q.respondeu = false;
-        $('#gxQuizCorpo').innerHTML =
-            '<div class="gx-quiz-topo"><span>Pergunta ' + (Q.i + 1) + ' de ' + Q.fila.length + '</span><span>' + Q.acertos + ' acerto' + (Q.acertos === 1 ? '' : 's') + '</span></div>' +
-            '<div class="gx-quiz-img"><img alt="Imagem histórica sem legenda" src="' + esc(ev.imagem) + '"></div>' +
-            '<p class="gx-quiz-pergunta">De qual época é esta imagem?</p>' +
-            '<div class="gx-quiz-opcoes">' + ERAS.map(function (e, k) {
-                return '<button type="button" class="gx-quiz-opcao" data-era="' + e.id + '"><kbd>' + (k + 1) + '</kbd>' + e.nome + '</button>';
-            }).join('') + '</div><div class="gx-quiz-feedback" id="gxQuizFb" hidden></div>';
-        $$('.gx-quiz-opcao', quizEl).forEach(function (b) { b.addEventListener('click', function () { responderQuiz(b.getAttribute('data-era')); }); });
-    }
-    function responderQuiz(eraEscolhida) {
-        if (!Q || Q.respondeu) return;
-        Q.respondeu = true;
-        var ev = Q.fila[Q.i], certa = eraDe(ev), acertou = eraEscolhida === certa;
-        if (acertou) Q.acertos++;
-        $$('.gx-quiz-opcao', quizEl).forEach(function (b) {
-            b.disabled = true;
-            var id = b.getAttribute('data-era');
-            if (id === certa) b.classList.add('gx-certa');
-            else if (id === eraEscolhida) b.classList.add('gx-errada');
-        });
-        var ultima = Q.i === Q.fila.length - 1;
-        var fb = $('#gxQuizFb');
-        fb.hidden = false;
-        fb.innerHTML = (acertou ? '✔ Acertou! ' : '✘ Não foi dessa vez. ') + '<b>' + esc(ev.nome) + '</b>' + esc(ev.ano) + ' · ' + esc(ev.lugar) + ' — ' + esc(ERAS.filter(function (e) { return e.id === certa; })[0].nome) +
-            '<div class="gx-quiz-acoes"><button type="button" class="gx-btn-principal" id="gxQuizProx">' + (ultima ? 'Ver resultado' : 'Próxima →') + '</button></div>';
-        $('#gxQuizProx').addEventListener('click', proximaQuiz);
-        $('#gxQuizProx').focus();
-    }
-    function proximaQuiz() {
-        if (!Q || !Q.respondeu) return;
-        if (Q.i < Q.fila.length - 1) { Q.i++; rodadaQuiz(); return; }
-        var melhor = lerLS(CH_QUIZ, { melhor: 0 });
-        var novoRecorde = Q.acertos > melhor.melhor;
-        if (novoRecorde) gravarLS(CH_QUIZ, { melhor: Q.acertos, de: Q.fila.length });
-        var pct = Math.round(Q.acertos / Q.fila.length * 100);
-        $('#gxQuizCorpo').innerHTML =
-            '<div class="gx-quiz-fim"><h3>' + Q.acertos + ' de ' + Q.fila.length + ' (' + pct + '%)</h3>' +
-            '<p>' + (pct >= 80 ? 'Excelente! Você domina as épocas da história.' : pct >= 50 ? 'Muito bem! Mais uma rodada e você chega lá.' : 'Bom começo — explore a galeria e tente de novo!') + '</p>' +
-            '<p>' + (novoRecorde ? '🏆 Novo recorde neste navegador!' : 'Seu recorde: ' + melhor.melhor + ' acerto' + (melhor.melhor === 1 ? '' : 's')) + '</p>' +
-            '<div class="gx-quiz-acoes"><button type="button" class="gx-btn-principal" id="gxQuizDeNovo">Jogar de novo</button><button type="button" class="gx-btn-sec" id="gxQuizSair">Voltar à galeria</button></div></div>';
-        $('#gxQuizDeNovo').addEventListener('click', abrirQuiz);
-        $('#gxQuizSair').addEventListener('click', fecharQuiz);
-    }
-
     // ── modo apresentação ───────────────────────────────────
     var DURACAO_SLIDE = 7000;
-    var A = null, apresEl, audio = null;
+    var A = null, apresEl;
     function montarApresentacao() {
         apresEl = document.createElement('div');
         apresEl.className = 'gx-overlay gx-apres';
@@ -318,14 +262,12 @@
             '<button type="button" id="gxApresPlay" aria-label="Pausar" aria-pressed="false">Pausar</button>' +
             '<button type="button" id="gxApresProx" aria-label="Próxima">›</button>' +
             '<span class="gx-pos" id="gxApresPos"></span>' +
-            '<button type="button" id="gxApresSom" aria-pressed="false" title="Som ambiente">Som</button>' +
             '<button type="button" id="gxApresTela" title="Tela cheia">Tela cheia</button></div>';
         document.body.appendChild(apresEl);
         $('#gxApresFechar').addEventListener('click', fecharApresentacao);
         $('#gxApresAnt').addEventListener('click', function () { irSlide(A.i - 1); });
         $('#gxApresProx').addEventListener('click', function () { irSlide(A.i + 1); });
         $('#gxApresPlay').addEventListener('click', alternarPausa);
-        $('#gxApresSom').addEventListener('click', alternarSom);
         $('#gxApresTela').addEventListener('click', alternarTelaCheia);
         var tmr = null;
         apresEl.addEventListener('mousemove', function () {
@@ -352,7 +294,6 @@
         A = null; modoAtivo = null;
         apresEl.classList.remove('gx-on', 'gx-apres-esconde');
         document.body.style.overflow = '';
-        pararSom(true);
         try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (_) { }
     }
     function irSlide(n) {
@@ -401,73 +342,41 @@
             else document.documentElement.requestFullscreen();
         } catch (_) { avisar('Seu navegador não permite tela cheia aqui.', 'aviso'); }
     }
-    // som ambiente: acorde suave gerado na hora (sem arquivo de áudio)
-    function alternarSom() {
-        var b = $('#gxApresSom');
-        if (audio && audio.tocando) { pararSom(false); b.setAttribute('aria-pressed', 'false'); return; }
-        var Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) { avisar('Seu navegador não suporta o som ambiente.', 'aviso'); return; }
-        if (!audio) {
-            var ctx = new Ctx(), mestre = ctx.createGain(), filtro = ctx.createBiquadFilter();
-            filtro.type = 'lowpass'; filtro.frequency.value = 700;
-            mestre.gain.value = 0;
-            filtro.connect(mestre); mestre.connect(ctx.destination);
-            [110, 164.81, 220, 277.18].forEach(function (f, k) {
-                var o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-                o.type = k % 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (k - 1.5) * 4;
-                g.gain.value = 0.16 / (k + 1);
-                lfo.frequency.value = 0.07 + k * 0.03; lg.gain.value = 0.06 / (k + 1);
-                lfo.connect(lg); lg.connect(g.gain);
-                o.connect(g); g.connect(filtro);
-                o.start(); lfo.start();
-            });
-            audio = { ctx: ctx, mestre: mestre, tocando: false };
-        }
-        audio.ctx.resume();
-        audio.mestre.gain.cancelScheduledValues(audio.ctx.currentTime);
-        audio.mestre.gain.linearRampToValueAtTime(0.5, audio.ctx.currentTime + 2.5);
-        audio.tocando = true;
-        b.setAttribute('aria-pressed', 'true');
-    }
-    function pararSom(fechando) {
-        if (!audio || !audio.tocando) return;
-        audio.mestre.gain.cancelScheduledValues(audio.ctx.currentTime);
-        audio.mestre.gain.linearRampToValueAtTime(0, audio.ctx.currentTime + (fechando ? 0.4 : 1.2));
-        audio.tocando = false;
-        var a = audio;
-        setTimeout(function () { if (!a.tocando) a.ctx.suspend(); }, 1500);
-        var b = $('#gxApresSom'); if (b) b.setAttribute('aria-pressed', 'false');
-    }
-
     // ── ligações ────────────────────────────────────────────
-    document.addEventListener('galeria:renderizada', construirTemas);
+    document.addEventListener('galeria:renderizada', function () { construirTemas(); atualizarStatus(); });
     document.addEventListener('galeria:detalhe', function (e) { aoAbrirDetalhe(e.detail); });
     document.addEventListener('galeria:zoom-aberto', function () { resetarZoom(); legendaDoZoom(); });
     document.addEventListener('galeria:zoom-fechado', resetarZoom);
 
     document.addEventListener('DOMContentLoaded', function () {
         ligarZoom();
-        montarQuiz();
         montarApresentacao();
         construirTemas();
 
-        $('#gxTemas').addEventListener('click', function (e) {
+        // menu de tema
+        $('#gxTemaBtn').addEventListener('click', function () {
+            if ($('#gxTemaMenu').hidden) abrirMenuTema(); else fecharMenuTema();
+        });
+        $('#gxTemaMenu').addEventListener('click', function (e) {
             var b = e.target.closest('[data-tema]');
             if (!b) return;
-            var t = b.getAttribute('data-tema');
-            temaAtual = (t === temaAtual && t !== 'todos') ? 'todos' : t;
+            temaAtual = b.getAttribute('data-tema');
+            fecharMenuTema();
             renderGaleria(); salvarPrefs();
         });
-        $$('.gx-vista .filtro-btn').forEach(function (b) {
+        document.addEventListener('click', function (e) { if (!e.target.closest('.gx-tema')) fecharMenuTema(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharMenuTema(); });
+
+        // modo de visualização
+        $$('.gx-vista button').forEach(function (b) {
             b.addEventListener('click', function () {
                 vistaAtual = b.getAttribute('data-vista') === 'mosaico' ? 'mosaico' : 'grade';
                 renderGaleria(); sincronizarBotoes(); salvarPrefs();
             });
         });
-        // os botões de período são tratados pelo galeria.js; aqui só guardamos a escolha
-        document.addEventListener('click', function (e) { if (e.target.closest('.galeria-filtros [data-filtro]')) salvarPrefs(); });
+        // as abas de período são tratadas pelo galeria.js; aqui só guardamos a escolha
+        document.addEventListener('click', function (e) { if (e.target.closest('[data-filtro]')) salvarPrefs(); });
 
-        $('#gxQuiz').addEventListener('click', abrirQuiz);
         $('#gxApresentar').addEventListener('click', abrirApresentacao);
         $('#gxAnterior').addEventListener('click', function () { navegar(-1); });
         $('#gxProximo').addEventListener('click', function () { navegar(1); });
@@ -484,12 +393,6 @@
 
         document.addEventListener('keydown', function (e) {
             if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
-            if (modoAtivo === 'quiz' && Q) {
-                if (e.key === 'Escape') { fecharQuiz(); return; }
-                if (/^[1-5]$/.test(e.key) && !Q.respondeu) responderQuiz(ERAS[Number(e.key) - 1].id);
-                else if (e.key === 'Enter' && Q.respondeu) { e.preventDefault(); proximaQuiz(); }
-                return;
-            }
             if (modoAtivo === 'apres' && A) {
                 if (e.key === 'ArrowRight') irSlide(A.i + 1);
                 else if (e.key === 'ArrowLeft') irSlide(A.i - 1);

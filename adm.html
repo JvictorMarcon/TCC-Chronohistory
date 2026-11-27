@@ -4,9 +4,13 @@
     <meta charset="UTF-8" />
   <script src="js/config.js"></script>
   <script src="js/prefs.js"></script>
+  <script>(function(){try{if(localStorage.getItem('chronohistory_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Painel Administrativo — Chronohistory</title>
-    <link rel="preconnect" href="https://backend-tcc-cronohistory.onrender.com" />
+    <link
+      rel="preconnect"
+      href="https://backend-tcc-cronohistory.onrender.com"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1086,6 +1090,258 @@
           padding: 0.8rem 1rem;
         }
       }
+
+      /* ═══════════════════════════════════════════
+         LEGIBILIDADE — textos maiores, mais contraste e linhas mais folgadas
+      ═══════════════════════════════════════════ */
+      :root {
+        --text-muted: #bfb197;
+        --paper-dim: #e3d6b6;
+      }
+
+      .nav-item { font-size: 0.95rem; }
+      .topbar-title { font-size: 1.3rem; }
+      .topbar-subtitle { font-size: 0.88rem; }
+      .card-title { font-size: 1.12rem; }
+      .kpi-label { font-size: 0.86rem; }
+      .search-box input { font-size: 0.95rem; padding: 0.7rem 1rem 0.7rem 2.4rem; }
+      .filter-select { font-size: 0.92rem; padding: 0.7rem 0.9rem; }
+      .empty-box { font-size: 0.97rem; }
+      .toast { font-size: 0.93rem; }
+      .btn-icon { width: 36px; height: 36px; }
+      .item-period-badge { font-size: 0.8rem; padding: 0.25rem 0.65rem; }
+
+      .table-container { max-height: 72vh; overflow: auto; }
+      table.adm-table { font-size: 0.95rem; }
+      table.adm-table th {
+        font-size: 0.77rem;
+        padding: 0.9rem 1rem;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #1d1814;
+      }
+      table.adm-table td { padding: 1rem; }
+      table.adm-table tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+      table.adm-table tbody tr:hover td { background: rgba(201, 162, 39, 0.09); }
+
+      :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+      /* ═══════════════════════════════════════════
+         USUÁRIOS — busca, filtros, situação e ações
+      ═══════════════════════════════════════════ */
+      .usr-toolbar { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; }
+      .usr-toolbar .search-box { flex: 2 1 280px; }
+      .usr-toolbar .filter-select { flex: 0 1 200px; }
+      .usr-contagem { margin: 0 0 0.8rem; font-size: 0.9rem; color: var(--text-muted); }
+
+      .usr-nome { display: flex; align-items: center; gap: 0.75rem; min-width: 190px; }
+      .usr-nome strong { display: block; line-height: 1.25; }
+      .usr-nome small { color: var(--gold-light); font-size: 0.82rem; }
+      .usr-avatar {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--gold-soft);
+        border: 1px solid var(--border-color);
+        color: var(--gold-light);
+        font-family: "Fraunces", serif;
+        font-weight: 700;
+      }
+      .usr-email { color: var(--paper-dim); word-break: break-all; }
+
+      .estado-badge {
+        display: inline-block;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+      .estado-ativo { background: var(--success-bg); color: #5fd68c; border-color: rgba(46, 204, 113, 0.3); }
+      .estado-aviso { background: var(--warning-bg); color: #f6b74a; border-color: rgba(243, 156, 18, 0.4); }
+      .estado-adm { background: var(--blue-soft); color: var(--blue-light); border-color: var(--blue-border); }
+
+      .usr-acoes { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; }
+      .btn-acao {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        background: transparent;
+        color: var(--paper);
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: var(--transition);
+      }
+      .btn-acao:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-soft); }
+      .btn-acao.perigo { color: #ff7b72; }
+      .btn-acao.perigo:hover:not(:disabled) { border-color: var(--danger); background: var(--danger-bg); }
+      .btn-acao:disabled { opacity: 0.4; cursor: not-allowed; }
+
+      /* modais de redefinir senha e excluir */
+      .modal-texto { line-height: 1.65; color: var(--paper-dim); margin-bottom: 1rem; font-size: 0.97rem; }
+      .modal-aviso-box {
+        padding: 0.8rem 1rem;
+        margin-bottom: 1rem;
+        border-radius: var(--radius-md);
+        background: var(--warning-bg);
+        border: 1px solid rgba(243, 156, 18, 0.45);
+        color: var(--paper);
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+      .modal-aviso-box[hidden] { display: none; }
+      .modal-aviso-box.perigo { background: var(--danger-bg); border-color: rgba(231, 76, 60, 0.5); }
+      .senha-temp {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 1.1rem 1.25rem;
+        margin: 1rem 0;
+        border: 2px dashed var(--gold);
+        border-radius: var(--radius-lg);
+        background: var(--bg-input);
+      }
+      .senha-temp code {
+        font-family: "Courier New", monospace;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        color: var(--gold-light);
+        user-select: all;
+      }
+      .modal-botoes { display: flex; justify-content: flex-end; gap: 0.7rem; margin-top: 1.3rem; flex-wrap: wrap; }
+      .modal-botoes .btn-primary { width: auto; padding: 0.7rem 1.4rem; }
+      .btn-sec {
+        padding: 0.7rem 1.2rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        background: transparent;
+        color: var(--paper);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+      .btn-sec:hover { border-color: var(--gold); background: var(--gold-soft); }
+      .btn-excluir {
+        padding: 0.7rem 1.3rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--danger);
+        background: var(--danger);
+        color: #fff;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+      .btn-excluir:disabled { opacity: 0.4; cursor: not-allowed; }
+      .btn-excluir:hover:not(:disabled) { filter: brightness(1.1); }
+
+      /* navegação do celular (a barra lateral some em telas estreitas) */
+      .mobile-tabs { display: none; }
+      @media (max-width: 900px) {
+        .mobile-tabs {
+          display: flex;
+          gap: 0.4rem;
+          padding: 0.6rem 1rem;
+          overflow-x: auto;
+          background: var(--bg-dark);
+          border-bottom: 1px solid var(--border-color);
+        }
+        .mobile-tabs button {
+          flex: 1 0 auto;
+          padding: 0.6rem 1rem;
+          border-radius: 999px;
+          border: 1px solid var(--border-color);
+          background: transparent;
+          color: var(--paper-dim);
+          font-family: inherit;
+          font-size: 0.92rem;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .mobile-tabs button.active { background: var(--gold); border-color: var(--gold); color: #0e0c0a; }
+        .usr-acoes { justify-content: flex-start; }
+      }
+
+      /* ═══════════════════════════════════════════
+         ESPAÇO — tabela com folga e cartões compactos no celular
+      ═══════════════════════════════════════════ */
+      @media (max-width: 1360px) {
+        .panel-split { grid-template-columns: 1fr; }
+      }
+      .panel-split > * { min-width: 0; } /* a tabela rola dentro do cartão em vez de empurrar a página */
+      table.adm-table td:nth-child(3) { min-width: 130px; }
+      @media (max-width: 900px) {
+        .kpi-grid { grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+        .kpi-card { padding: 0.9rem; }
+        .kpi-value { font-size: 1.6rem; }
+        .kpi-label { font-size: 0.74rem; }
+        .kpi-card-top { margin-bottom: 0.4rem; }
+      }
+
+      /* ═══════════════════════════════════════════
+         TEMA CLARO — bege de pergaminho (sem branco forte)
+      ═══════════════════════════════════════════ */
+      :root[data-theme="light"] {
+        --bg-dark: #e4dac1;
+        --bg-sidebar: #d8ccae;
+        --bg-card: #eee5cf;
+        --bg-card-hover: #e7ddc4;
+        --bg-input: #f5eddb;
+        --bg-overlay: rgba(60, 45, 20, 0.35);
+        --gold: #9a7712;
+        --gold-light: #7d5e0b;
+        --gold-soft: rgba(154, 119, 18, 0.14);
+        --gold-glow: rgba(154, 119, 18, 0.25);
+        --paper: #2a2118;
+        --paper-dim: #4d4030;
+        --text-muted: #6a5b45;
+        --blue-accent: #2a4fa8;
+        --blue-light: #2b4f9e;
+        --blue-soft: rgba(42, 79, 168, 0.12);
+        --blue-border: rgba(42, 79, 168, 0.3);
+        --danger: #b83a35;
+        --danger-bg: rgba(184, 58, 53, 0.12);
+        --success: #2f7a43;
+        --success-bg: rgba(47, 122, 67, 0.14);
+        --warning: #a86a0a;
+        --warning-bg: rgba(168, 106, 10, 0.14);
+        --border-color: rgba(122, 92, 12, 0.28);
+        --border-hover: rgba(122, 92, 12, 0.55);
+        --border-side: rgba(122, 92, 12, 0.22);
+      }
+      :root[data-theme="light"] .topbar { background: rgba(228, 218, 193, 0.95); }
+      :root[data-theme="light"] .card { box-shadow: 0 8px 24px rgba(60, 45, 20, 0.12); }
+      :root[data-theme="light"] table.adm-table th { background: #ddd2b6; }
+      :root[data-theme="light"] table.adm-table tbody tr:nth-child(even) td { background: rgba(120, 95, 40, 0.05); }
+      :root[data-theme="light"] table.adm-table tbody tr:hover td { background: rgba(154, 119, 18, 0.12); }
+      :root[data-theme="light"] .status-dot { background: rgba(120, 95, 40, 0.1); }
+      :root[data-theme="light"] .modal-overlay { background: rgba(40, 30, 15, 0.55); }
+      :root[data-theme="light"] .modal-box { box-shadow: 0 20px 50px rgba(40, 30, 15, 0.35); }
+      :root[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(40, 30, 15, 0.25); }
+      :root[data-theme="light"] .toast.toast-error { background: #f6dcd7; }
+      :root[data-theme="light"] .estado-ativo { color: #2f7a43; }
+      :root[data-theme="light"] .estado-aviso { color: #8a5608; }
+      :root[data-theme="light"] .btn-acao.perigo { color: #a8322d; }
+      :root[data-theme="light"] .btn-primary { color: #2a2118; }
+      :root[data-theme="light"] .nav-item.active { color: var(--gold-light); }
     </style>
   </head>
 
@@ -1168,7 +1424,7 @@
             <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
             <path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
-          Alunos
+          Usuários
           <span class="nav-badge" id="countUsuariosBadge">0</span>
         </button>
 
@@ -1285,6 +1541,15 @@
           </div>
           <button
             class="btn-icon"
+            id="admTema"
+            onclick="alternarTemaAdm()"
+            title="Alternar tema claro/escuro"
+            aria-label="Alternar tema claro/escuro"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button
+            class="btn-icon"
             onclick="carregarDados(true)"
             title="Atualizar dados"
             style="width: 36px; height: 36px"
@@ -1303,6 +1568,12 @@
           </button>
         </div>
       </header>
+      <nav class="mobile-tabs" aria-label="Seções do painel">
+        <button type="button" class="tab-btn active" id="mobNavEventos" onclick="switchTab('eventos')">Eventos</button>
+        <button type="button" class="tab-btn" id="mobNavImagens" onclick="switchTab('imagens')">Galeria</button>
+        <button type="button" class="tab-btn" id="mobNavUsuarios" onclick="switchTab('usuarios')">Usuários</button>
+        <button type="button" onclick="logoutAdmin()">Sair</button>
+      </nav>
 
       <!-- Offline Banner -->
       <div class="offline-banner" id="offlineBanner">
@@ -1391,7 +1662,7 @@
               </div>
             </div>
             <span class="kpi-value" id="kpiUsuariosVal">—</span>
-            <span class="kpi-label">Alunos Cadastrados</span>
+            <span class="kpi-label">Usuários cadastrados</span>
           </div>
 
           <div class="kpi-card">
@@ -1437,7 +1708,11 @@
                   Novo Evento Histórico
                 </h2>
               </div>
-              <form id="formAddEvento" onsubmit="handleSalvarEvento(event)" novalidate>
+              <form
+                id="formAddEvento"
+                onsubmit="handleSalvarEvento(event)"
+                novalidate
+              >
                 <div class="form-group">
                   <label for="evNome">Nome do Evento *</label>
                   <input
@@ -1778,13 +2053,13 @@
                   <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                   <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
-                Alunos Cadastrados no Sistema
+                Usuários cadastrados
               </h2>
               <button
                 class="btn-icon"
                 onclick="carregarDados(true)"
-                title="Atualizar Lista"
-                style="width: 34px; height: 34px"
+                title="Atualizar lista"
+                aria-label="Atualizar lista de usuários"
               >
                 <svg
                   width="14"
@@ -1799,7 +2074,7 @@
                 </svg>
               </button>
             </div>
-            <div class="table-toolbar">
+            <div class="usr-toolbar">
               <div class="search-box">
                 <svg
                   width="14"
@@ -1815,39 +2090,50 @@
                 <input
                   type="text"
                   id="searchUsuarioInput"
-                  placeholder="Buscar aluno por nome ou usuário..."
-                  onkeyup="renderizarUsuarios()"
+                  placeholder="Buscar por nome, usuário ou e-mail"
+                  aria-label="Buscar usuários"
+                  oninput="renderizarUsuarios()"
                 />
               </div>
+              <select
+                id="filtroUsuarios"
+                class="filter-select"
+                aria-label="Filtrar usuários"
+                onchange="renderizarUsuarios()"
+              >
+                <option value="todos">Todos os usuários</option>
+                <option value="redefinida">Aguardando nova senha</option>
+                <option value="alunos">Somente alunos</option>
+                <option value="adm">Administradores</option>
+              </select>
+              <select
+                id="ordemUsuarios"
+                class="filter-select"
+                aria-label="Ordenar usuários"
+                onchange="renderizarUsuarios()"
+              >
+                <option value="recentes">Mais recentes</option>
+                <option value="antigos">Mais antigos</option>
+                <option value="nome">Nome (A–Z)</option>
+                <option value="fase">Maior fase no jogo</option>
+              </select>
             </div>
+            <p class="usr-contagem" id="usrContagem" aria-live="polite"></p>
             <div class="table-container">
               <table class="adm-table">
                 <thead>
                   <tr>
-                    <th>Nome</th>
-                    <th>Usuário (@user)</th>
-                    <th>Perfil</th>
-                    <th>Fase no Jogo</th>
-                    <th>Data de Cadastro</th>
+                    <th>Usuário</th>
+                    <th>E-mail</th>
+                    <th>Fase no jogo</th>
+                    <th>Cadastro</th>
+                    <th>Situação</th>
+                    <th style="text-align: right">Ações</th>
                   </tr>
                 </thead>
                 <tbody id="tbodyUsuarios">
-                  <tr class="skeleton-row">
-                    <td>
-                      <div class="skeleton-cell" style="width: 120px"></div>
-                    </td>
-                    <td>
-                      <div class="skeleton-cell" style="width: 90px"></div>
-                    </td>
-                    <td>
-                      <div class="skeleton-cell" style="width: 60px"></div>
-                    </td>
-                    <td>
-                      <div class="skeleton-cell" style="width: 50px"></div>
-                    </td>
-                    <td>
-                      <div class="skeleton-cell" style="width: 80px"></div>
-                    </td>
+                  <tr>
+                    <td colspan="6" class="empty-box">Carregando usuários…</td>
                   </tr>
                 </tbody>
               </table>
@@ -1857,6 +2143,67 @@
       </main>
     </div>
     <!-- /content-area -->
+
+    <!-- ═══ MODAL REDEFINIR SENHA (gera uma senha temporária aleatória) ═══ -->
+    <div class="modal-overlay" id="modalRedefinirSenha" role="dialog" aria-modal="true" aria-labelledby="rsTitulo">
+      <div class="modal-box" style="max-width: 500px">
+        <div class="modal-header">
+          <h3 class="modal-title" id="rsTitulo">Redefinir senha</h3>
+          <button class="btn-close-modal" onclick="fecharModal('modalRedefinirSenha')" aria-label="Fechar">&times;</button>
+        </div>
+        <div id="rsConfirmar">
+          <p class="modal-texto" id="rsTexto"></p>
+          <div class="modal-aviso-box">
+            A senha atual deixa de funcionar na hora. Quando a pessoa entrar (ou recarregar a página, se já estiver
+            logada), aparece um <strong>aviso na tela dela</strong> e ela é obrigada a criar uma senha nova.
+          </div>
+          <div class="modal-botoes">
+            <button type="button" class="btn-sec" onclick="fecharModal('modalRedefinirSenha')">Cancelar</button>
+            <button type="button" class="btn-primary" id="rsGerar" onclick="confirmarRedefinirSenha()">Gerar senha temporária</button>
+          </div>
+        </div>
+        <div id="rsResultado" hidden>
+          <p class="modal-texto" id="rsTextoRes"></p>
+          <div class="senha-temp">
+            <code id="rsCodigo"></code>
+            <button type="button" class="btn-acao" onclick="copiarSenhaTemporaria()">Copiar</button>
+          </div>
+          <div class="modal-aviso-box">
+            Esta senha aparece <strong>só agora</strong> e não fica salva em lugar nenhum. Passe-a para a pessoa por um
+            canal seguro (pessoalmente ou mensagem direta).
+          </div>
+          <div class="modal-aviso-box perigo" id="rsSemAviso" hidden>
+            ⚠ A senha foi trocada, mas o <strong>aviso na tela da pessoa não está ativo</strong>: falta rodar o SQL
+            <code>002_aviso_senha_redefinida.sql</code> no Supabase.
+          </div>
+          <div class="modal-botoes">
+            <button type="button" class="btn-primary" onclick="fecharModal('modalRedefinirSenha')">Concluir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL EXCLUIR USUÁRIO ═══ -->
+    <div class="modal-overlay" id="modalExcluirUsuario" role="dialog" aria-modal="true" aria-labelledby="exTitulo">
+      <div class="modal-box" style="max-width: 500px">
+        <div class="modal-header">
+          <h3 class="modal-title" id="exTitulo">Excluir usuário</h3>
+          <button class="btn-close-modal" onclick="fecharModal('modalExcluirUsuario')" aria-label="Fechar">&times;</button>
+        </div>
+        <p class="modal-texto" id="exTexto"></p>
+        <div class="modal-aviso-box perigo">
+          Isso <strong>não pode ser desfeito</strong>. A conta, os favoritos e as preferências dessa pessoa são apagados.
+        </div>
+        <div class="form-group">
+          <label for="exConfirma">Para confirmar, digite o usuário <strong id="exUser"></strong></label>
+          <input type="text" id="exConfirma" autocomplete="off" autocapitalize="none" spellcheck="false" />
+        </div>
+        <div class="modal-botoes">
+          <button type="button" class="btn-sec" onclick="fecharModal('modalExcluirUsuario')">Cancelar</button>
+          <button type="button" class="btn-excluir" id="exBotao" onclick="confirmarExcluirUsuario()" disabled>Excluir definitivamente</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ═══ MODAL EDITAR EVENTO ═══ -->
     <div class="modal-overlay" id="modalEditarEvento">
@@ -2050,8 +2397,8 @@
           sub: "Imagens e pinturas por período histórico",
         },
         usuarios: {
-          title: "Alunos Cadastrados",
-          sub: "Acompanhe o progresso dos alunos no sistema",
+          title: "Usuários",
+          sub: "Redefina senhas, exclua contas e acompanhe o progresso",
         },
       };
 
@@ -2068,6 +2415,9 @@
         );
         const panel = document.getElementById(`tab-${tabId}`);
         if (navEl) navEl.classList.add("active");
+        document
+          .getElementById(`mobNav${tabId.charAt(0).toUpperCase()}${tabId.slice(1)}`)
+          ?.classList.add("active");
         if (panel) panel.classList.add("active");
 
         if (tabMeta[tabId]) {
@@ -2649,48 +2999,255 @@
           .join("");
       }
 
-      // ─── RENDERIZAR TABELA DE ALUNOS ───
+      // ─── USUÁRIOS: lista, busca, redefinir senha e excluir ───
+      function escHtml(t) {
+        return String(t == null ? "" : t)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function semAcento(t) {
+        return String(t || "")
+          .normalize("NFD")
+          .replace(/[̀-ͯ]/g, "")
+          .toLowerCase();
+      }
+      function contaProtegida(u) {
+        if (typeof u.protegido === "boolean") return u.protegido;
+        return ["adm", "admin", "administrador"].includes(
+          String(u.perfil || "").toLowerCase(),
+        );
+      }
+
       function renderizarUsuarios() {
         const tbody = document.getElementById("tbodyUsuarios");
-        const search = (
-          document.getElementById("searchUsuarioInput")?.value || ""
-        )
-          .toLowerCase()
-          .trim();
+        const busca = semAcento(
+          document.getElementById("searchUsuarioInput")?.value || "",
+        ).trim();
+        const filtro = document.getElementById("filtroUsuarios")?.value || "todos";
+        const ordem = document.getElementById("ordemUsuarios")?.value || "recentes";
 
-        const filtrados = cacheUsuarios.filter(
-          (u) =>
-            (u.nome || "").toLowerCase().includes(search) ||
-            (u.user || "").toLowerCase().includes(search),
-        );
+        const lista = cacheUsuarios.filter((u) => {
+          if (busca) {
+            const texto = semAcento(`${u.nome} ${u.user} ${u.email}`);
+            if (!texto.includes(busca)) return false;
+          }
+          if (filtro === "redefinida") return !!u.senha_redefinida_em;
+          if (filtro === "alunos") return !contaProtegida(u);
+          if (filtro === "adm") return contaProtegida(u);
+          return true;
+        });
 
-        if (filtrados.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="empty-box">
-            ${cacheUsuarios.length === 0 ? "Aguardando lista de alunos..." : "Nenhum aluno encontrado."}
+        const data = (u) => (u.created_at ? new Date(u.created_at).getTime() : 0);
+        lista.sort((a, b) => {
+          if (ordem === "antigos") return data(a) - data(b);
+          if (ordem === "nome")
+            return semAcento(a.nome || a.user).localeCompare(semAcento(b.nome || b.user));
+          if (ordem === "fase") return (Number(b.fase_jogo) || 0) - (Number(a.fase_jogo) || 0);
+          return data(b) - data(a);
+        });
+
+        const cont = document.getElementById("usrContagem");
+        if (cont)
+          cont.textContent = `${lista.length} de ${cacheUsuarios.length} usuário${cacheUsuarios.length === 1 ? "" : "s"}`;
+
+        if (lista.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="empty-box">
+            ${cacheUsuarios.length === 0 ? "Aguardando a lista de usuários..." : "Nenhum usuário encontrado com esses filtros."}
           </td></tr>`;
           return;
         }
 
-        tbody.innerHTML = filtrados
+        tbody.innerHTML = lista
           .map((u) => {
-            const data = u.created_at
+            const nome = u.nome || u.user || "";
+            const protegido = contaProtegida(u);
+            const quando = u.created_at
               ? new Date(u.created_at).toLocaleDateString("pt-BR")
-              : "18/09/2026";
-            const faseClass = (Number(u.fase_jogo) || 1) >= 3 ? "blue" : "";
+              : "—";
+            const fase = Number(u.fase_jogo) || 1;
+            const situacao = protegido
+              ? '<span class="estado-badge estado-adm">Administrador</span>'
+              : u.senha_redefinida_em
+                ? '<span class="estado-badge estado-aviso" title="A pessoa ainda não criou uma senha nova">Aguardando nova senha</span>'
+                : '<span class="estado-badge estado-ativo">Ativo</span>';
+            const dica = protegido ? 'disabled title="Contas de administrador não podem ser alteradas aqui"' : "";
+            const id = escHtml(u.id);
             return `
             <tr>
-              <td><strong>${u.nome || u.user}</strong></td>
-              <td style="color:var(--gold-light)">@${u.user}</td>
-              <td><span class="item-period-badge">${u.perfil || "aluno"}</span></td>
-              <td><span class="item-period-badge ${faseClass}">Fase ${u.fase_jogo || 1}</span></td>
-              <td>${data}</td>
+              <td><div class="usr-nome"><span class="usr-avatar">${escHtml(nome.charAt(0).toUpperCase() || "?")}</span>
+                <div><strong>${escHtml(nome)}</strong><small>@${escHtml(u.user)}</small></div></div></td>
+              <td class="usr-email">${u.email ? escHtml(u.email) : "—"}</td>
+              <td><span class="item-period-badge ${fase >= 3 ? "blue" : ""}">Fase ${fase}</span></td>
+              <td>${quando}</td>
+              <td>${situacao}</td>
+              <td><div class="usr-acoes">
+                <button type="button" class="btn-acao" ${dica} onclick="abrirRedefinirSenha('${id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9m-3 3 3 3m-6-0 2 2"/></svg>Redefinir senha</button>
+                <button type="button" class="btn-acao perigo" ${dica} onclick="abrirExcluirUsuario('${id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/></svg>Excluir</button>
+              </div></td>
             </tr>`;
           })
           .join("");
       }
 
+      let usuarioAlvo = null;
+      function usuarioPorId(id) {
+        return cacheUsuarios.find((u) => String(u.id) === String(id)) || null;
+      }
+
+      // — redefinir senha (senha temporária aleatória, mostrada uma única vez) —
+      function abrirRedefinirSenha(id) {
+        const u = usuarioPorId(id);
+        if (!u || contaProtegida(u)) return;
+        usuarioAlvo = u;
+        document.getElementById("rsTexto").innerHTML =
+          `Gerar uma senha temporária para <strong>${escHtml(u.nome || u.user)}</strong> (@${escHtml(u.user)})?`;
+        document.getElementById("rsConfirmar").hidden = false;
+        document.getElementById("rsResultado").hidden = true;
+        const botao = document.getElementById("rsGerar");
+        botao.disabled = false;
+        botao.textContent = "Gerar senha temporária";
+        document.getElementById("modalRedefinirSenha").classList.add("open");
+        botao.focus();
+      }
+
+      async function confirmarRedefinirSenha() {
+        if (!usuarioAlvo) return;
+        const botao = document.getElementById("rsGerar");
+        botao.disabled = true;
+        botao.textContent = "Gerando…";
+        try {
+          const res = await fetchComTimeout(
+            `${API_URL}/admin/usuarios/${encodeURIComponent(usuarioAlvo.id)}/redefinir-senha`,
+            { method: "POST", headers: getAuthHeaders(), credentials: "include" },
+            15000,
+          );
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok)
+            throw new Error(
+              res.status === 403
+                ? json.message || "Entre novamente como administrador para fazer isso."
+                : json.message || `Falha ao redefinir (HTTP ${res.status})`,
+            );
+
+          document.getElementById("rsCodigo").textContent = json.senha_temporaria;
+          document.getElementById("rsTextoRes").innerHTML =
+            `Senha temporária de <strong>${escHtml(usuarioAlvo.nome || usuarioAlvo.user)}</strong> (@${escHtml(usuarioAlvo.user)}):`;
+          document.getElementById("rsSemAviso").hidden = json.notificacao_usuario !== false;
+          document.getElementById("rsConfirmar").hidden = true;
+          document.getElementById("rsResultado").hidden = false;
+          usuarioAlvo.senha_redefinida_em = new Date().toISOString();
+          renderizarUsuarios();
+          mostrarToast("Senha redefinida. Copie e entregue à pessoa.");
+        } catch (e) {
+          mostrarToast(e.message, "error");
+          botao.disabled = false;
+          botao.textContent = "Gerar senha temporária";
+        }
+      }
+
+      async function copiarSenhaTemporaria() {
+        const codigo = document.getElementById("rsCodigo").textContent;
+        try {
+          await navigator.clipboard.writeText(codigo);
+          mostrarToast("Senha copiada!");
+        } catch (_) {
+          const faixa = document.createRange();
+          faixa.selectNodeContents(document.getElementById("rsCodigo"));
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(faixa);
+          mostrarToast("Selecionei a senha: use Ctrl+C para copiar.");
+        }
+      }
+
+      // — excluir usuário (confirma digitando o nome de usuário) —
+      function abrirExcluirUsuario(id) {
+        const u = usuarioPorId(id);
+        if (!u || contaProtegida(u)) return;
+        usuarioAlvo = u;
+        document.getElementById("exTexto").innerHTML =
+          `Você vai excluir <strong>${escHtml(u.nome || u.user)}</strong> (@${escHtml(u.user)}).`;
+        document.getElementById("exUser").textContent = u.user;
+        const campo = document.getElementById("exConfirma");
+        campo.value = "";
+        document.getElementById("exBotao").disabled = true;
+        document.getElementById("modalExcluirUsuario").classList.add("open");
+        campo.focus();
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("exConfirma")?.addEventListener("input", (e) => {
+          document.getElementById("exBotao").disabled =
+            !usuarioAlvo || e.target.value.trim() !== String(usuarioAlvo.user);
+        });
+        document.getElementById("exConfirma")?.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !document.getElementById("exBotao").disabled) confirmarExcluirUsuario();
+        });
+        // Esc fecha o modal aberto
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape")
+            document.querySelectorAll(".modal-overlay.open").forEach((m) => m.classList.remove("open"));
+        });
+      });
+
+      async function confirmarExcluirUsuario() {
+        if (!usuarioAlvo) return;
+        const botao = document.getElementById("exBotao");
+        botao.disabled = true;
+        botao.textContent = "Excluindo…";
+        try {
+          const res = await fetchComTimeout(
+            `${API_URL}/admin/usuarios/${encodeURIComponent(usuarioAlvo.id)}`,
+            {
+              method: "DELETE",
+              headers: getAuthHeaders(),
+              credentials: "include",
+              body: JSON.stringify({ confirmar_usuario: usuarioAlvo.user }),
+            },
+            15000,
+          );
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok)
+            throw new Error(
+              res.status === 403
+                ? json.message || "Entre novamente como administrador para fazer isso."
+                : json.message || `Falha ao excluir (HTTP ${res.status})`,
+            );
+          cacheUsuarios = cacheUsuarios.filter((u) => String(u.id) !== String(usuarioAlvo.id));
+          mostrarToast(`Usuário @${usuarioAlvo.user} excluído.`);
+          usuarioAlvo = null;
+          fecharModal("modalExcluirUsuario");
+          atualizarInterface();
+        } catch (e) {
+          mostrarToast(e.message, "error");
+          botao.disabled = false;
+        } finally {
+          botao.textContent = "Excluir definitivamente";
+        }
+      }
+
+      // ─── TEMA CLARO / ESCURO DO PAINEL ───
+      function alternarTemaAdm() {
+        const raiz = document.documentElement;
+        const claro = raiz.getAttribute("data-theme") === "light";
+        if (claro) raiz.removeAttribute("data-theme");
+        else raiz.setAttribute("data-theme", "light");
+        try {
+          localStorage.setItem("chronohistory_theme", claro ? "dark" : "light");
+        } catch (_) {}
+      }
+
       // ─── CRUD EVENTOS ───
-      const CAMPOS_OBRIGATORIOS_EVENTO = ["evNome", "evPeriodo", "evAcontecimento"];
+      const CAMPOS_OBRIGATORIOS_EVENTO = [
+        "evNome",
+        "evPeriodo",
+        "evAcontecimento",
+      ];
 
       function limparDestaqueErro(id) {
         document.getElementById(id).classList.remove("field-invalid");
@@ -2763,7 +3320,9 @@
 
           const json = await res.json().catch(() => ({}));
           if (!res.ok) {
-            throw new Error(json.message || `Falha ao salvar (HTTP ${res.status})`);
+            throw new Error(
+              json.message || `Falha ao salvar (HTTP ${res.status})`,
+            );
           }
 
           const salvo = json.data || payload;
@@ -2794,7 +3353,9 @@
           );
           if (!res.ok) {
             const erro = await res.json().catch(() => ({}));
-            throw new Error(erro.message || `Falha ao excluir (HTTP ${res.status})`);
+            throw new Error(
+              erro.message || `Falha ao excluir (HTTP ${res.status})`,
+            );
           }
         } catch (err) {
           mostrarToast(`Erro ao excluir evento: ${err.message}`, "error");
@@ -2849,7 +3410,9 @@
           );
           if (!res.ok) {
             const erro = await res.json().catch(() => ({}));
-            throw new Error(erro.message || `Falha ao editar (HTTP ${res.status})`);
+            throw new Error(
+              erro.message || `Falha ao editar (HTTP ${res.status})`,
+            );
           }
         } catch (err) {
           mostrarToast(`Erro ao atualizar evento: ${err.message}`, "error");
@@ -2896,7 +3459,9 @@
           );
           const json = await res.json().catch(() => ({}));
           if (!res.ok) {
-            throw new Error(json.message || `Falha ao salvar (HTTP ${res.status})`);
+            throw new Error(
+              json.message || `Falha ao salvar (HTTP ${res.status})`,
+            );
           }
           const salvo = json.data || payload;
           salvo.id = salvo.id ?? Date.now();
@@ -2925,7 +3490,9 @@
           );
           if (!res.ok) {
             const erro = await res.json().catch(() => ({}));
-            throw new Error(erro.message || `Falha ao remover (HTTP ${res.status})`);
+            throw new Error(
+              erro.message || `Falha ao remover (HTTP ${res.status})`,
+            );
           }
         } catch (err) {
           mostrarToast(`Erro ao remover obra: ${err.message}`, "error");
@@ -2976,7 +3543,9 @@
           );
           if (!res.ok) {
             const erro = await res.json().catch(() => ({}));
-            throw new Error(erro.message || `Falha ao editar (HTTP ${res.status})`);
+            throw new Error(
+              erro.message || `Falha ao editar (HTTP ${res.status})`,
+            );
           }
         } catch (err) {
           mostrarToast(`Erro ao atualizar obra: ${err.message}`, "error");
@@ -3060,7 +3629,9 @@
         setTimeout(() => {
           toast.style.opacity = "0";
           toast.style.transform = "translate(-50%, -10px)";
-          toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+          toast.addEventListener("transitionend", () => toast.remove(), {
+            once: true,
+          });
         }, 2800);
       }
 
@@ -3071,12 +3642,14 @@
         mostrarBoasVindas();
       });
     </script>
-      <script>
+    <script>
       // Eventos editados aqui precisam aparecer na linha do tempo na hora:
       // limpa o cache local dela ao sair do painel.
       window.addEventListener("pagehide", function () {
-        try { localStorage.removeItem("chronohistory_eventos_v1"); } catch (_) {}
+        try {
+          localStorage.removeItem("chronohistory_eventos_v1");
+        } catch (_) {}
       });
     </script>
-</body>
+  </body>
 </html>

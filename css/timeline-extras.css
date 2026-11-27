@@ -340,13 +340,13 @@
 :root[data-theme="light"] .tl-chip:hover { color: var(--ink); }
 :root[data-theme="light"] .tl-resumo { color: rgba(26, 20, 16, 0.7); }
 :root[data-theme="light"] .tl-barra,
-:root[data-theme="light"] .tl-dock { background: rgba(250, 245, 232, 0.95); color: var(--ink); box-shadow: 0 14px 40px rgba(26, 20, 16, 0.25); }
+:root[data-theme="light"] .tl-dock { background: rgba(235, 226, 203, 0.96); color: var(--ink); box-shadow: 0 14px 40px rgba(26, 20, 16, 0.25); }
 :root[data-theme="light"] .tl-barra-era { color: #8B6914; }
 :root[data-theme="light"] .tl-barra-btn { color: var(--ink); border-color: rgba(26, 20, 16, 0.28); }
 :root[data-theme="light"] .tl-regua-polegar { background: var(--ink); box-shadow: 0 0 0 2px rgba(250, 245, 232, 0.95), 0 0 10px rgba(139, 105, 20, 0.6); }
 :root[data-theme="light"] .tl-regua-dica { background: var(--ink); color: var(--paper); }
 :root[data-theme="light"] .tl-dock-cab { border-bottom-color: rgba(139, 105, 20, 0.3); }
-:root[data-theme="light"] .tl-dock-aviso { background: rgba(250, 245, 232, 0.92); color: var(--ink); }
+:root[data-theme="light"] .tl-dock-aviso { background: rgba(235, 226, 203, 0.92); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
     .tl-barra, .tl-dock, .tl-regua-polegar, .tl-peek { transition: none; }

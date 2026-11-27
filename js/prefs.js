@@ -19,6 +19,7 @@
         raiz.style.fontSize = fonte === 100 ? '' : fonte + '%';
         if (p.reduzirMovimento) raiz.setAttribute('data-reduzir-movimento', ''); else raiz.removeAttribute('data-reduzir-movimento');
         if (p.particulas === false) raiz.setAttribute('data-sem-particulas', ''); else raiz.removeAttribute('data-sem-particulas');
+        if (p.espacamento === 'amplo') raiz.setAttribute('data-espacamento', 'amplo'); else raiz.removeAttribute('data-espacamento');
         try { document.dispatchEvent(new CustomEvent('chronohistory:prefs', { detail: p })); } catch (_) { /* navegador antigo */ }
     }
 
@@ -37,7 +38,8 @@
         ':root[data-reduzir-movimento] *,:root[data-reduzir-movimento] *::before,:root[data-reduzir-movimento] *::after{' +
         'animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;' +
         'transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}' +
-        ':root[data-sem-particulas] .medieval-particle{display:none!important}';
+        ':root[data-sem-particulas] .medieval-particle{display:none!important}' +
+        ':root[data-espacamento="amplo"] p,:root[data-espacamento="amplo"] li{line-height:1.95!important}';
     (document.head || document.documentElement).appendChild(estilo);
 
     window.chronohistoryPrefs = { ler: ler, salvar: salvar, aplicar: aplicar, FONTES: FONTES };

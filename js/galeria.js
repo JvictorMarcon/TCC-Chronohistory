@@ -569,46 +569,43 @@ function renderGaleria() {
 // Criar Card da Galeria
 // ============================================
 function criarCardGaleria(evento, index) {
-    const card = document.createElement('div');
+    const card = document.createElement('article');
     card.className = 'galeria-card card-visible';
     card.setAttribute('data-event-id', evento.globalId);
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `Ver detalhes: ${evento.nome}`);
 
-    const descricaoCorta = evento.oque_aconteceu
-        ? evento.oque_aconteceu.substring(0, 115) + (evento.oque_aconteceu.length > 115 ? '...' : '')
-        : 'Clique para conferir detalhes históricos e a documentação desta obra.';
+    // Os dados que vêm do banco trazem o prefixo "Autor/Região:" no local; no card ele só atrapalha.
+    const lugar = String(evento.lugar || '').replace(/^Autor\/Região:\s*/i, '');
 
     card.innerHTML = `
         <div class="card-imagem-wrapper">
             <img
                 src="${evento.imagem}"
-                alt="${escapeHtml(evento.nome)}"
+                alt=""
                 class="card-imagem"
                 loading="lazy"
                 onerror="this.onerror=null; this.src='assets/galeria/acervo/escola-de-atenas-vaticano-2.webp';"
             />
             <div class="card-imagem-overlay"></div>
-            <div class="card-periodo-badge">${escapeHtml(evento.periodoNome)}</div>
+            <span class="card-periodo-badge">${escapeHtml(evento.periodoNome)}</span>
+            <span class="card-ver">Ver detalhes</span>
         </div>
         <div class="card-corpo">
             <h3 class="card-titulo">${escapeHtml(evento.nome)}</h3>
-            <div class="card-meta">
-                <span class="card-meta-item">⏳ ${escapeHtml(evento.ano)}</span>
-                <span class="card-meta-item">📍 ${escapeHtml(evento.lugar)}</span>
-            </div>
-            <p class="card-descricao">${escapeHtml(descricaoCorta)}</p>
-            <div class="card-acoes">
-                <button class="btn-ver-evento" type="button">
-                    Ver Evento
-                </button>
-            </div>
+            <p class="card-ano">${escapeHtml(evento.ano)}</p>
+            ${lugar ? `<p class="card-lugar">${escapeHtml(lugar)}</p>` : ''}
         </div>
     `;
 
-    // Eventos de clique
-    card.querySelector('.card-imagem-wrapper').addEventListener('click', () => abrirDetalhe(evento.globalId));
-    card.querySelector('.btn-ver-evento').addEventListener('click', (e) => {
-        e.stopPropagation();
-        abrirDetalhe(evento.globalId);
+    // O card inteiro abre o evento (mouse, toque e teclado)
+    card.addEventListener('click', () => abrirDetalhe(evento.globalId));
+    card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            abrirDetalhe(evento.globalId);
+        }
     });
 
     return card;
@@ -754,14 +751,12 @@ function checkUrlParams() {
 // Event Listeners
 // ============================================
 function setupEventListeners() {
-    // Filtros de período por botões
-    document.querySelectorAll('.filtro-btn').forEach(btn => {
+    // Filtros de período (abas). Só os botões com data-filtro: antes qualquer botão da
+    // página disparava isto e, por exemplo, escolher um tema voltava o período para "Todos".
+    const abasPeriodo = document.querySelectorAll('[data-filtro]');
+    abasPeriodo.forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.filtro-btn').forEach(b => {
-                b.classList.remove('filtro-ativo');
-                b.setAttribute('aria-pressed', 'false');
-            });
-            btn.classList.add('filtro-ativo');
+            abasPeriodo.forEach(b => b.setAttribute('aria-pressed', 'false'));
             btn.setAttribute('aria-pressed', 'true');
             filtroAtual = btn.getAttribute('data-filtro') || 'todos';
             renderGaleria();

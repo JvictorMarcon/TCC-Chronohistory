@@ -31,7 +31,7 @@ A plataforma foi pensada para funcionar bem em qualquer computador ou celular, c
 | | Recurso | O que faz |
 |---|---|---|
 | 🕰️ | **Linha do tempo interativa** | Mais de 100 eventos, da Pré-História à Idade Contemporânea, com filtro por local, ano e período. Cada evento tem "Saber mais" (o que aconteceu, o que mudou e legado) e mapa com a localização. |
-| 🖼️ | **Galeria histórica** | Cerca de 100 obras (pinturas, mosaicos, fotografias) com busca, filtro por período e a explicação do contexto histórico de cada uma. |
+| 🖼️ | **Galeria histórica** | Cerca de 100 obras (pinturas, mosaicos, fotografias) com busca, filtros por período e por tema, modo mosaico, modo apresentação em tela cheia e a explicação do contexto histórico de cada uma. |
 | 🎮 | **Jogo interativo** | Jogo educativo de aventura em HTML5, com 20 fases jogáveis em quatro séculos. Cada fase tem quiz, e a cada época há um provão. |
 | 🔐 | **Contas de usuário** | Cadastro, login e recuperação de senha por código enviado ao e-mail. Senhas guardadas com hash (scrypt). |
 | 🛠️ | **Painel administrativo** | Cadastro, edição e exclusão de eventos e imagens, além de estatísticas de uso. |
@@ -250,6 +250,8 @@ Crie um arquivo `.env` com estas variáveis:
 
 Favoritos e preferências ficam em duas tabelas próprias. Rode **uma vez** no SQL Editor do Supabase o arquivo `migracoes/001_favoritos_e_preferencias.sql`. Enquanto isso não for feito, o site funciona normalmente e guarda favoritos e preferências só no navegador.
 
+Para o aviso "sua senha foi redefinida pelo administrador" aparecer na tela do usuário, rode também `migracoes/002_aviso_senha_redefinida.sql` (acrescenta uma coluna em `usuario`). Sem ele a redefinição continua funcionando, mas o painel avisa que a notificação não está ativa.
+
 As explicações do botão "Explicar de forma simples" são geradas **uma única vez** (`python gerar_explicacoes.py`, que usa a chave do Gemini) e ficam no arquivo `explicacoes.json` do site. Durante o uso ninguém chama a IA; ao cadastrar eventos novos, rode o script de novo para completar o que falta.
 
 ## API
@@ -271,7 +273,9 @@ A documentação interativa fica em [`/apidocs/`](https://backend-tcc-cronohisto
 | `POST` `PATCH` `DELETE` | `/adicionar_evento` · `/editar_evento/<id>` · `/deletar_evento/<id>` | Gerenciar eventos (admin) |
 | `GET` | `/imagens` | Lista as obras da galeria |
 | `POST` `PATCH` `DELETE` | `/imagens` · `/imagens/<id>` | Gerenciar a galeria (admin) |
-| `GET` | `/admin/stats` · `/admin/usuarios` | Estatísticas e usuários (admin) |
+| `GET` | `/admin/stats` · `/admin/usuarios` | Estatísticas e lista de usuários (admin) |
+| `POST` | `/admin/usuarios/<id>/redefinir-senha` | Gera uma senha temporária aleatória e liga o aviso obrigatório de troca para a pessoa (admin) |
+| `DELETE` | `/admin/usuarios/<id>` | Exclui um usuário, com confirmação pelo nome de usuário (admin) |
 | `GET` | `/health` | Verificação rápida, sem banco de dados |
 
 ## Desempenho

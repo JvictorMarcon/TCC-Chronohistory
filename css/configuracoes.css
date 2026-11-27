@@ -22,14 +22,14 @@
 .config-btn:hover svg { transform: rotate(60deg); }
 .config-btn svg { width: 17px; height: 17px; transition: transform 0.45s ease; }
 .config-btn[hidden] { display: none; }
+:root[data-theme="light"] .config-btn { background: rgba(26, 20, 16, 0.07); border-color: rgba(26, 20, 16, 0.18); color: rgba(26, 20, 16, 0.7); }
+:root[data-theme="light"] .config-btn:hover { color: #8B6914; border-color: #8B6914; }
 /* telas estreitas: o cabeçalho não comporta mais um botão — a opção vai para o menu ☰ */
 #mobileConfigBtn { display: none; }
 @media (max-width: 520px) {
     .config-btn { display: none; }
     #mobileConfigBtn { display: block; }
 }
-:root[data-theme="light"] .config-btn { background: rgba(26, 20, 16, 0.07); border-color: rgba(26, 20, 16, 0.18); color: rgba(26, 20, 16, 0.7); }
-:root[data-theme="light"] .config-btn:hover { color: #8B6914; border-color: #8B6914; }
 
 /* ── Painel lateral ── */
 .cfg-fundo {
@@ -84,12 +84,11 @@
     cursor: pointer;
 }
 .cfg-fechar:hover { border-color: var(--seal); color: var(--seal-light); }
-.cfg-corpo { flex: 1; overflow-y: auto; padding: 1.1rem 1.3rem 1.6rem; }
 
-.cfg-perfil { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.2rem; }
+.cfg-perfil { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.3rem 0.5rem; flex-shrink: 0; }
 .cfg-avatar {
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -98,23 +97,43 @@
     color: var(--ink);
     font-family: 'Fraunces', serif;
     font-weight: 700;
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     flex-shrink: 0;
 }
-.cfg-perfil strong { display: block; font-family: 'Fraunces', serif; font-size: 1.1rem; line-height: 1.25; }
+.cfg-perfil strong { display: block; font-family: 'Fraunces', serif; font-size: 1.05rem; line-height: 1.25; }
 .cfg-perfil span { font-size: 0.8rem; opacity: 0.7; }
 
-.cfg-secao { padding: 1rem 0 1.1rem; border-top: 1px solid var(--line); }
-.cfg-secao:first-of-type { border-top: 0; padding-top: 0; }
-.cfg-secao h3 {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--seal-dark);
-    margin: 0 0 0.8rem;
+/* abas */
+.cfg-abas {
+    display: flex;
+    gap: 0.2rem;
+    padding: 0 1.3rem;
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
 }
-.cfg-campo { margin-bottom: 0.75rem; }
+.cfg-abas button {
+    flex: 1;
+    padding: 0.7rem 0.3rem;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    opacity: 0.7;
+    cursor: pointer;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+.cfg-abas button:hover { opacity: 1; }
+.cfg-abas button[aria-selected="true"] { opacity: 1; color: #6f520f; border-bottom-color: #8b6914; }
+.cfg-abas button:focus-visible { outline: 2px solid var(--seal-dark); outline-offset: -2px; border-radius: 4px; }
+
+.cfg-corpo { flex: 1; overflow-y: auto; padding: 1.2rem 1.3rem 1.8rem; }
+.cfg-pane[hidden] { display: none; }
+
+.cfg-campo { margin-bottom: 0.9rem; }
+.cfg-campo[hidden] { display: none; }
 .cfg-campo label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--ink-soft); }
 .cfg-campo input[type="text"],
 .cfg-campo input[type="password"] {
@@ -122,14 +141,62 @@
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: #fffaf0;
+    background: #f6eed9;
     color: var(--ink);
     font-family: inherit;
     font-size: 0.92rem;
 }
 .cfg-campo input:focus { outline: 2px solid var(--seal); outline-offset: 1px; }
-.cfg-dica { font-size: 0.72rem; opacity: 0.65; margin: 0.25rem 0 0; }
-.cfg-erro { font-size: 0.78rem; color: #B83A35; margin: 0.35rem 0 0; min-height: 1em; }
+.cfg-campo input:disabled { opacity: 0.6; }
+.cfg-dica { font-size: 0.72rem; opacity: 0.65; margin: 0.3rem 0 0; }
+.cfg-erro { font-size: 0.8rem; color: #B83A35; margin: 0.2rem 0 0.7rem; min-height: 1em; }
+.cfg-confirma { padding: 0.8rem; border-radius: 12px; background: var(--paper-dim); border: 1px dashed var(--seal-dark); }
+
+/* campo de senha com olho */
+.cfg-senha { position: relative; }
+.cfg-senha input { padding-right: 44px !important; }
+.cfg-olho {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    color: var(--ink-soft);
+    opacity: 0.6;
+    cursor: pointer;
+}
+.cfg-olho:hover, .cfg-olho[aria-pressed="true"] { opacity: 1; color: #6f520f; }
+.cfg-olho svg { width: 18px; height: 18px; }
+
+/* regras da senha */
+.cfg-regras { list-style: none; margin: 0.2rem 0 0.9rem; padding: 0; display: grid; gap: 0.3rem; }
+.cfg-regras li { font-size: 0.8rem; color: var(--ink-soft); opacity: 0.75; display: flex; align-items: center; gap: 0.5rem; }
+.cfg-regras li::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-soft);
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+.cfg-regras li.cfg-ok { opacity: 1; color: #2f6f3b; }
+.cfg-regras li.cfg-ok::before { border-color: #2f6f3b; background: #2f6f3b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 10px no-repeat; }
+
+/* dados da conta */
+.cfg-info { margin: 1.2rem 0 0; display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; font-size: 0.8rem; }
+.cfg-info:empty { display: none; }
+.cfg-info dt { opacity: 0.65; }
+.cfg-info dd { margin: 0; font-weight: 600; }
+
+/* botões */
 .cfg-btn {
     font-family: inherit;
     font-size: 0.8rem;
@@ -143,19 +210,20 @@
     transition: all 0.2s ease;
 }
 .cfg-btn:hover:not(:disabled) { background: var(--seal-light); }
-.cfg-btn:disabled { opacity: 0.55; cursor: default; }
+.cfg-btn:disabled { opacity: 0.5; cursor: default; }
 .cfg-btn-sec { background: transparent; border-color: var(--line); color: var(--ink-soft); }
 .cfg-btn-sec:hover:not(:disabled) { background: var(--paper-dim); }
 .cfg-btn-perigo { background: transparent; border-color: #B83A35; color: #B83A35; }
 .cfg-btn-perigo:hover:not(:disabled) { background: #B83A35; color: #fff; }
+.cfg-btn-link { text-decoration: none; display: inline-block; white-space: nowrap; }
 
-/* tamanho da fonte */
+/* tamanho da letra */
 .cfg-fontes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
 .cfg-fonte {
     padding: 0.55rem 0.2rem 0.45rem;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: #fffaf0;
+    background: #f6eed9;
     color: var(--ink);
     cursor: pointer;
     font-family: 'Fraunces', serif;
@@ -166,13 +234,13 @@
 .cfg-fonte[aria-pressed="true"] { background: var(--seal); border-color: var(--seal); }
 .cfg-fonte:hover:not([aria-pressed="true"]) { border-color: var(--seal-dark); }
 
-/* escolha entre duas opções (tema) */
+/* escolha entre duas opções (tema, espaçamento) */
 .cfg-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
 .cfg-op {
     padding: 0.6rem;
     border-radius: 10px;
     border: 1px solid var(--line);
-    background: #fffaf0;
+    background: #f6eed9;
     color: var(--ink);
     font-family: inherit;
     font-size: 0.84rem;
@@ -182,7 +250,7 @@
 .cfg-op[aria-pressed="true"] { background: var(--seal); border-color: var(--seal); }
 
 /* interruptores */
-.cfg-linha { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; }
+.cfg-linha { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; }
 .cfg-linha p { margin: 0; font-size: 0.88rem; font-weight: 600; }
 .cfg-linha small { display: block; font-weight: 400; font-size: 0.74rem; opacity: 0.68; margin-top: 0.1rem; }
 .cfg-switch {
@@ -204,7 +272,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #fff;
+    background: #fbf6e8;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     transition: transform 0.2s ease;
 }
@@ -213,7 +281,9 @@
 .cfg-switch:focus-visible, .cfg-fonte:focus-visible, .cfg-op:focus-visible, .cfg-btn:focus-visible { outline: 2px solid var(--seal-dark); outline-offset: 2px; }
 
 .cfg-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.cfg-rodape { margin-top: 0.4rem; font-size: 0.72rem; opacity: 0.6; line-height: 1.5; }
+.cfg-acoes-col { flex-direction: column; align-items: stretch; margin-top: 1rem; }
+.cfg-acoes-col .cfg-btn { text-align: center; }
+.cfg-rodape { margin-top: 0.8rem; font-size: 0.72rem; opacity: 0.6; line-height: 1.5; }
 
 @media (max-width: 480px) {
     .cfg-painel { width: 100%; border-left: 0; }
@@ -221,3 +291,43 @@
 @media (prefers-reduced-motion: reduce) {
     .cfg-painel, .cfg-fundo, .config-btn svg { transition: none; }
 }
+
+/* ── Aviso obrigatório: o administrador redefiniu a senha ── */
+.cfg-aviso {
+    position: fixed;
+    inset: 0;
+    z-index: 99995;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(10, 8, 5, 0.85);
+    backdrop-filter: blur(5px);
+}
+.cfg-aviso-caixa {
+    width: min(460px, 100%);
+    max-height: 94vh;
+    overflow-y: auto;
+    padding: 1.5rem 1.6rem 1.6rem;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid #8b6914;
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    font-family: 'Inter', sans-serif;
+}
+.cfg-aviso-icone {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(168, 106, 10, 0.18);
+    color: #8a5608;
+}
+.cfg-aviso-icone svg { width: 26px; height: 26px; }
+.cfg-aviso-caixa h2 { margin: 0 0 0.4rem; font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; }
+.cfg-aviso-caixa > p { margin: 0 0 1.1rem; font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); }
+.cfg-aviso-botoes { display: flex; gap: 0.6rem; flex-wrap: wrap; }
