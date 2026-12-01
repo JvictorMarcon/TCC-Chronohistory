@@ -244,7 +244,7 @@
             var marcado = a.id === escolhido;
             return '<button type="button" class="cfg-avatar-op" role="radio" data-avatar="' + a.id + '" aria-checked="' + marcado + '"' +
                 ' tabindex="' + (marcado ? 0 : -1) + '" aria-label="' + esc(a.nome) + '" title="' + esc(a.nome) + '">' +
-                '<img src="' + caminhoAvatar(a.id) + '" alt="" width="56" height="56" loading="lazy"></button>';
+                '<img src="' + caminhoAvatar(a.id) + '" alt="" width="96" height="96" loading="lazy"></button>';
         }).join('');
         function senha(id, rotulo, auto, extra) {
             return '<div class="cfg-campo"><label for="' + id + '">' + rotulo + '</label>' +
@@ -253,7 +253,7 @@
         }
         return '' +
             '<div class="cfg-topo"><h2 id="cfgTitulo">Configurações</h2><button type="button" class="cfg-fechar" id="cfgFechar" aria-label="Fechar">×</button></div>' +
-            '<div class="cfg-perfil"><img class="cfg-avatar" id="cfgAvatar" src="' + caminhoAvatar(u.avatar) + '" alt="" width="56" height="56">' +
+            '<div class="cfg-perfil"><img class="cfg-avatar" id="cfgAvatar" src="' + caminhoAvatar(u.avatar) + '" alt="" width="84" height="84">' +
             '<div><strong id="cfgNomeTopo">' + esc(nome) + '</strong><span id="cfgUserTopo">@' + esc(u.user || '') + '</span></div></div>' +
             '<div class="cfg-abas" role="tablist" aria-label="Seções das configurações">' +
             '<button type="button" role="tab" id="cfgTabPerfil" data-aba="perfil" aria-selected="true">Perfil</button>' +
