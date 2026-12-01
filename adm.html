@@ -2830,6 +2830,16 @@
                 : '<span class="estado-badge estado-ativo">Ativo</span>';
             const dica = protegido ? 'disabled title="Contas de administrador não podem ser alteradas aqui"' : "";
             const id = escHtml(u.id);
+            // jogo inteiro liberado (fases, skins, diário e conquistas). null = falta a migração 004
+            const liberado = protegido || u.jogo_liberado === true;
+            const botaoJogo = protegido
+              ? `<button type="button" class="btn-acao" disabled title="Administradores já têm o jogo todo liberado">Jogo liberado</button>`
+              : `<button type="button" class="btn-acao${liberado ? " ativo" : ""}" aria-pressed="${liberado}"
+                  title="${liberado ? "Clique para voltar a seguir a campanha" : "Libera todas as fases, skins, diário e conquistas"}"
+                  onclick="alternarJogoLiberado('${id}')">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${liberado
+                    ? '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/>'
+                    : '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'}</svg>${liberado ? "Jogo liberado" : "Liberar jogo"}</button>`;
             return `
             <tr>
               <td><div class="usr-nome"><img class="usr-avatar" src="assets/icons/${AVATARES_ADM.includes(u.avatar) ? u.avatar : "protagonista"}.webp" alt="" width="40" height="40" loading="lazy">
@@ -2839,6 +2849,7 @@
               <td>${quando}</td>
               <td>${situacao}</td>
               <td><div class="usr-acoes">
+                ${botaoJogo}
                 <button type="button" class="btn-acao" ${dica} onclick="abrirRedefinirSenha('${id}')">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9m-3 3 3 3m-6-0 2 2"/></svg>Redefinir senha</button>
                 <button type="button" class="btn-acao perigo" ${dica} onclick="abrirExcluirUsuario('${id}')">
@@ -2852,6 +2863,29 @@
       let usuarioAlvo = null;
       function usuarioPorId(id) {
         return cacheUsuarios.find((u) => String(u.id) === String(id)) || null;
+      }
+
+      // — jogo liberado: a conta pode jogar qualquer fase, com skins, diário e conquistas completos —
+      async function alternarJogoLiberado(id) {
+        const u = usuarioPorId(id);
+        if (!u || contaProtegida(u)) return;
+        const novo = u.jogo_liberado !== true;
+        try {
+          const res = await fetchComTimeout(
+            `${API_URL}/admin/usuarios/${encodeURIComponent(u.id)}/jogo-liberado`,
+            { method: "PATCH", headers: getAuthHeaders(), credentials: "include", body: JSON.stringify({ liberado: novo }) },
+            45000,
+          );
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(json.message || `Falha ao alterar (HTTP ${res.status})`);
+          u.jogo_liberado = novo;
+          renderizarUsuarios();
+          mostrarToast(novo
+            ? `Jogo liberado para @${u.user}.`
+            : `@${u.user} volta a seguir a campanha.`);
+        } catch (e) {
+          mostrarToast(mensagemDeFalha(e), "error");
+        }
       }
 
       // — redefinir senha (senha temporária aleatória, mostrada uma única vez) —

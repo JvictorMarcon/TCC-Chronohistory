@@ -357,3 +357,35 @@
 .cfg-aviso-caixa h2 { margin: 0 0 0.4rem; font-family: 'Fraunces', serif; font-size: 1.35rem; font-weight: 600; }
 .cfg-aviso-caixa > p { margin: 0 0 1.1rem; font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); }
 .cfg-aviso-botoes { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+/* ── Aba Conquistas (progresso do jogo) ─────────────────── */
+.cfg-abas { overflow-x: auto; scrollbar-width: none; }
+.cfg-abas::-webkit-scrollbar { display: none; }
+.cfg-abas button { white-space: nowrap; min-width: max-content; }
+.cfg-conq-resumo { margin-bottom: 1rem; }
+.cfg-conq-contagem { display: flex; align-items: baseline; gap: 0.4rem; }
+.cfg-conq-contagem strong { font-family: 'Fraunces', serif; font-size: 1.8rem; color: #8b6914; line-height: 1; }
+.cfg-conq-contagem span { font-size: 0.85rem; color: var(--ink-soft); }
+.cfg-conq-barra { height: 8px; margin: 0.5rem 0 0.2rem; border-radius: 999px; background: rgba(139, 105, 20, 0.15); overflow: hidden; }
+.cfg-conq-barra span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #8b6914, #c9a227); }
+.cfg-conq-grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 0.55rem; }
+.cfg-conq {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    opacity: 0.6;
+}
+.cfg-conq-ok { opacity: 1; border-color: rgba(139, 105, 20, 0.55); background: rgba(201, 162, 39, 0.08); }
+.cfg-conq img { flex: none; width: 48px; height: 48px; image-rendering: pixelated; }
+.cfg-conq div { min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.cfg-conq strong { font-size: 0.88rem; }
+.cfg-conq small { font-size: 0.75rem; color: var(--ink-soft); }
+.cfg-conq-nivel { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-soft); }
+.cfg-conq-ok[data-nivel="0"] .cfg-conq-nivel { color: #b06a2e; }
+.cfg-conq-ok[data-nivel="1"] .cfg-conq-nivel { color: #6b7686; }
+.cfg-conq-ok[data-nivel="2"] .cfg-conq-nivel { color: #a8800c; }
+.cfg-conq-ok[data-nivel="3"] .cfg-conq-nivel { color: #8a4fc7; }
+@media (min-width: 520px) { .cfg-conq-grade { grid-template-columns: 1fr 1fr; } }

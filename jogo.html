@@ -371,6 +371,65 @@
         .ampulheta, .ampulheta * { animation: none !important; }
       }
 
+      /* ═══ BAIXAR PARA ANDROID (abaixo do jogo) ═══ */
+      .android-card {
+        margin: 1.25rem auto 0;
+        width: 100%;
+        max-width: max(480px, calc((100vh - 250px) * 16 / 9 + 3rem));
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding: 1.1rem 1.5rem;
+        background: rgba(20, 15, 10, 0.55);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(139, 105, 20, 0.35);
+        border-radius: 1.5rem;
+        color: #f5e6c8;
+      }
+      .android-icone {
+        flex: none;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: rgba(61, 220, 132, 0.12);
+        border: 1px solid rgba(61, 220, 132, 0.35);
+        color: #3ddc84;
+      }
+      .android-texto { flex: 1; min-width: 0; }
+      .android-texto h2 {
+        margin: 0 0 0.2rem;
+        font-family: "Fraunces", "Playfair Display", Georgia, serif;
+        font-size: 1.15rem;
+        color: var(--seal-light);
+      }
+      .android-texto p { margin: 0; font-size: 0.88rem; color: rgba(245, 230, 200, 0.8); }
+      .android-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1.4rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--seal-light), var(--seal-dark));
+        color: var(--ink);
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform 0.2s;
+      }
+      .android-btn:hover { transform: scale(1.04); }
+      .android-btn[aria-disabled="true"] {
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(245, 230, 200, 0.6);
+        border: 1px solid rgba(245, 230, 200, 0.2);
+        pointer-events: none;
+      }
+      @media (max-width: 640px) {
+        .android-card { flex-direction: column; text-align: center; }
+      }
+
       @media (max-width: 768px) {
         .pagina-jogo {
           padding: 1rem;
@@ -483,6 +542,8 @@
     <script src="js/toast.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/configuracoes.js"></script>
+  <!-- progresso do jogo por conta (campanha e conquistas); começa a buscar já ao abrir a página -->
+  <script src="js/jogo-ponte.js"></script>
     <script src="js/theme.js"></script>
 
     <!-- JOGO -->
@@ -585,6 +646,25 @@
         <div class="info-jogo">
           Clique no jogo para ativar os controles. Use WASD ou setas!
         </div>
+      </section>
+
+      <!-- BAIXAR PARA ANDROID
+           Para publicar: exporte o APK no GameMaker (Android) e salve como
+           downloads/chronohistory.apk neste repositório. Enquanto o arquivo
+           não existir, o botão aparece como "Em breve". -->
+      <section class="android-card" aria-labelledby="androidTitulo">
+        <div class="android-icone" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22A11.5 11.5 0 0 0 12 8.08c-1.77 0-3.43.38-4.92 1.06L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/>
+          </svg>
+        </div>
+        <div class="android-texto">
+          <h2 id="androidTitulo">Jogue no celular Android</h2>
+          <p id="androidDescricao">Baixe o Chronohistory e instale no seu celular (Android 7 ou mais novo).</p>
+        </div>
+        <a class="android-btn" id="androidBtn" href="downloads/chronohistory.apk" download="Chronohistory.apk" aria-disabled="true" tabindex="-1">
+          Em breve
+        </a>
       </section>
     </main>
 
@@ -751,7 +831,7 @@
     <!-- GAMEMAKER -->
     <script
       type="text/javascript"
-      src="html5game/BLANK GAME.js?cachebust=1200711930"
+      src="html5game/BLANK GAME.js?cachebust=20261201"
     ></script>
 
     <!-- SCRIPT PRINCIPAL -->
@@ -954,7 +1034,7 @@
           GameMaker_Init();
         }
         // garantia: se o motor não avisar o progresso pelo console, o navegador acompanha sozinho
-        window.chronoCarregamento.iniciarPlanoB("html5game/BLANK GAME.js?cachebust=1200711930");
+        window.chronoCarregamento.iniciarPlanoB("html5game/BLANK GAME.js?cachebust=20261201");
 
         // o AudioContext nasce dentro do clique; garante que não fique pausado
         if (typeof g_WebAudioContext !== "undefined" && g_WebAudioContext &&
@@ -977,6 +1057,23 @@
           iniciarJogo();
         }
       });
+
+      // ==========================================
+      // BAIXAR PARA ANDROID: só libera o botão quando o APK existir
+      // ==========================================
+      (function () {
+        const btn = document.getElementById("androidBtn");
+        if (!btn || !window.fetch) return;
+        fetch(btn.getAttribute("href"), { method: "HEAD", cache: "no-store" }).then(function (r) {
+          const tipo = (r.headers.get("content-type") || "").toLowerCase();
+          // a Vercel devolve a página 404 (text/html) quando o arquivo não existe
+          if (!r.ok || tipo.indexOf("text/html") !== -1) return;
+          btn.removeAttribute("aria-disabled");
+          btn.removeAttribute("tabindex");
+          const tamanho = Number(r.headers.get("content-length")) || 0;
+          btn.textContent = "Baixar APK" + (tamanho ? " (" + Math.round(tamanho / 1048576) + " MB)" : "");
+        }).catch(function () {});
+      })();
 
       // ==========================================
       // MENU MOBILE

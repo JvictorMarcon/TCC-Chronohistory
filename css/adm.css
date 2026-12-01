@@ -778,3 +778,10 @@ table.adm-table td:nth-child(3) { min-width: 190px; color: var(--paper-dim); fon
     .rank-total { grid-area: total; display: flex; align-items: baseline; gap: 0.3rem; }
     .rank-quem { grid-area: quem; }
 }
+
+/* botão "Jogo liberado" (conta com o jogo inteiro liberado) */
+.btn-acao.ativo {
+  border-color: rgba(61, 160, 90, 0.6);
+  background: rgba(61, 160, 90, 0.12);
+  color: #6fdc96;
+}

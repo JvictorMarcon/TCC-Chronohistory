@@ -35,6 +35,30 @@
         { id: 'garota-magica', nome: 'Garota Mágica' }
     ];
     var AVATAR_PADRAO = 'protagonista';
+    // Conquistas do jogo (mesmos ids e textos de scripts/scr_conquistas no GameMaker).
+    // Ícones em assets/conquistas/<id>.webp e <id>-bloqueada.webp. nivel: 0 fácil, 1 médio, 2 difícil, 3 lendário
+    var CONQUISTAS = [
+        { id: 'morrer', nome: 'Tropeço no Tempo', desc: 'Morra pela primeira vez.', nivel: 0 },
+        { id: 'primeira_moeda', nome: 'Primeira Moeda', desc: 'Pegue uma moeda em qualquer fase.', nivel: 0 },
+        { id: 'skin_primeira', nome: 'Visual Novo', desc: 'Compre sua primeira skin na loja.', nivel: 0 },
+        { id: 'minigame_um', nome: 'Primeira Vitória', desc: 'Vença um minigame.', nivel: 0 },
+        { id: 'quiz_um', nome: 'Nota Dez', desc: 'Acerte todas as perguntas de um quiz.', nivel: 1 },
+        { id: 'boss_um', nome: 'Caçador de Chefes', desc: 'Derrote um chefe.', nivel: 1 },
+        { id: 'morrer_10', nome: 'Persistente', desc: 'Morra 10 vezes e continue tentando.', nivel: 1 },
+        { id: 'cofrinho', nome: 'Cofrinho Cheio', desc: 'Junte 200 moedas ao mesmo tempo.', nivel: 1 },
+        { id: 'boss_sem_dano', nome: 'Intocável', desc: 'Derrote um chefe sem tomar nenhum dano.', nivel: 2 },
+        { id: 'skin_secreta', nome: 'Segredo Dourado', desc: 'Encontre a skin secreta.', nivel: 2 },
+        { id: 'moedas_todas', nome: 'Tesouro dos Séculos', desc: 'Pegue todas as moedas das fases.', nivel: 2 },
+        { id: 'npcs_todos', nome: 'Bom de Papo', desc: 'Converse com todos os NPCs das fases.', nivel: 2 },
+        { id: 'minigames_todos', nome: 'Mestre dos Minigames', desc: 'Vença todos os minigames.', nivel: 2 },
+        { id: 'desafios_todos', nome: 'Mão na Massa', desc: 'Vença todos os desafios históricos.', nivel: 2 },
+        { id: 'diario', nome: 'Historiador', desc: 'Descubra todas as anotações do diário.', nivel: 2 },
+        { id: 'zerar', nome: 'Viajante do Tempo', desc: 'Termine a história.', nivel: 2 },
+        { id: 'quizzes_todos', nome: 'Aluno Exemplar', desc: 'Acerte tudo em todos os quizzes.', nivel: 3 },
+        { id: 'skins_todas', nome: 'Guarda-Roupa Completo', desc: 'Libere todas as skins, inclusive a secreta.', nivel: 3 }
+    ];
+    var NIVEIS = ['Fácil', 'Médio', 'Difícil', 'Lendário'];
+    var ERAS = ['1600', '1700', '1800', '1900'];
 
     function $(s, r) { return (r || document).querySelector(s); }
     function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -257,6 +281,7 @@
             '<div><strong id="cfgNomeTopo">' + esc(nome) + '</strong><span id="cfgUserTopo">@' + esc(u.user || '') + '</span></div></div>' +
             '<div class="cfg-abas" role="tablist" aria-label="Seções das configurações">' +
             '<button type="button" role="tab" id="cfgTabPerfil" data-aba="perfil" aria-selected="true">Perfil</button>' +
+            '<button type="button" role="tab" data-aba="conquistas" aria-selected="false">Conquistas</button>' +
             '<button type="button" role="tab" data-aba="seguranca" aria-selected="false">Segurança</button>' +
             '<button type="button" role="tab" data-aba="aparencia" aria-selected="false">Aparência</button>' +
             '<button type="button" role="tab" data-aba="dados" aria-selected="false">Dados</button></div>' +
@@ -276,6 +301,11 @@
             '<p class="cfg-erro" id="cfgPerfilErro" role="alert"></p>' +
             '<button type="button" class="cfg-btn" id="cfgSalvarPerfil" disabled>Salvar alterações</button>' +
             '<dl class="cfg-info" id="cfgInfo"></dl></section>' +
+
+            // ── conquistas do jogo (preenchida por carregarConquistas)
+            '<section class="cfg-pane" role="tabpanel" data-pane="conquistas" hidden>' +
+            '<div class="cfg-conq-resumo" id="cfgConqResumo"><p class="cfg-dica">Carregando suas conquistas…</p></div>' +
+            '<ul class="cfg-conq-grade" id="cfgConqGrade" aria-label="Conquistas do jogo"></ul></section>' +
 
             // ── segurança
             '<section class="cfg-pane" role="tabpanel" data-pane="seguranca" hidden>' +
@@ -397,6 +427,55 @@
         api('/favoritos').then(function (r) {
             if (r.ok && $('#cfgFavTexto', painel)) $('#cfgFavTexto', painel).textContent = (r.dados.favoritos || []).length + ' evento(s) salvo(s)';
         }).catch(function () { /* fica o número local */ });
+        carregarConquistas();
+    }
+
+    // ── aba Conquistas: o que a conta já conseguiu no jogo (GET /jogo/progresso) ──
+    function textoCampanha(fase, liberado) {
+        if (liberado) return 'Jogo inteiro liberado nesta conta';
+        if (fase > 20) return 'Campanha concluída: todas as 20 fases';
+        var era = ERAS[Math.floor((fase - 1) / 5)] || ERAS[0];
+        return 'Fase ' + (((fase - 1) % 5) + 1) + ' de ' + era + ' (' + (fase - 1) + ' de 20 fases concluídas)';
+    }
+    function desenharConquistas(feitas, fase, liberado, aviso) {
+        var grade = $('#cfgConqGrade', painel), resumo = $('#cfgConqResumo', painel);
+        if (!grade || !resumo) return;
+        var total = CONQUISTAS.length;
+        var n = CONQUISTAS.filter(function (c) { return feitas.indexOf(c.id) !== -1; }).length;
+        resumo.innerHTML =
+            '<div class="cfg-conq-contagem"><strong>' + n + '</strong><span>de ' + total + ' conquistas</span></div>' +
+            '<div class="cfg-conq-barra" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + n + '">' +
+            '<span style="width:' + Math.round(n / total * 100) + '%"></span></div>' +
+            '<p class="cfg-dica">' + esc(textoCampanha(fase, liberado)) + '</p>' +
+            (aviso ? '<p class="cfg-dica">' + esc(aviso) + '</p>' : '');
+        grade.innerHTML = CONQUISTAS.map(function (c) {
+            var ok = feitas.indexOf(c.id) !== -1;
+            return '<li class="cfg-conq' + (ok ? ' cfg-conq-ok' : '') + '" data-nivel="' + c.nivel + '">' +
+                '<img src="assets/conquistas/' + c.id + (ok ? '' : '-bloqueada') + '.webp" alt="" width="64" height="64" loading="lazy">' +
+                '<div><strong>' + esc(c.nome) + '</strong><small>' + esc(c.desc) + '</small>' +
+                '<span class="cfg-conq-nivel">' + NIVEIS[c.nivel] + (ok ? ' · Conquistada' : ' · Bloqueada') + '</span></div></li>';
+        }).join('');
+    }
+    function carregarConquistas() {
+        api('/jogo/progresso').then(function (r) {
+            if (!painel) return;
+            if (r.ok) {
+                var c = r.dados.conquistas || {};
+                desenharConquistas(Array.isArray(c) ? c : Object.keys(c), r.dados.fase_maxima || 1, !!r.dados.liberado_tudo);
+                return;
+            }
+            // servidor sem a migração do jogo: mostra o que este navegador guardou
+            var local = null;
+            try {
+                var u = usuario() || {};
+                local = JSON.parse(localStorage.getItem('chronohistory_jogo_' + String(u.user || 'visitante').toLowerCase()) || 'null');
+            } catch (_) {}
+            var e = (local && local.estado) || {};
+            desenharConquistas(e.conquistas || [], e.fase_maxima || 1, !!e.liberado,
+                r.status === 503 ? 'Mostrando o que foi salvo neste navegador.' : 'Não foi possível carregar do servidor agora.');
+        }).catch(function () {
+            desenharConquistas([], 1, false, 'Sem conexão com o servidor.');
+        });
     }
 
     // ── aba Perfil: só habilita "Salvar" quando algo mudou; pede a senha ao mudar usuário/e-mail ──
