@@ -20,6 +20,8 @@
     var ROTULOS_FONTE = { 90: 'Pequeno', 100: 'Normal', 115: 'Grande', 130: 'Maior' };
     var ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
     var OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    // olho riscado: aparece enquanto a senha está à mostra (clicar volta a escondê-la)
+    var OLHO_RISCADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.27 21.27 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.27 21.27 0 0 1-3.22 4.44"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
     var USUARIO_OK = /^[A-Za-z0-9._-]{3,30}$/;
     var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     var NOME_OK = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/;
@@ -47,6 +49,26 @@
         return (r.dados && r.dados.message) || 'Não foi possível concluir agora. Tente novamente.';
     }
     function semConexao() { avisar('Sem conexão com o servidor. Verifique sua internet.', 'erro'); }
+
+    // ── olho do campo de senha ──────────────────────────────
+    // Começa com o olho aberto ("clique para mostrar"); com a senha à mostra vira o olho riscado.
+    function botaoOlho(idCampo) {
+        return '<button type="button" class="cfg-olho" data-olho="' + idCampo + '" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha">' + OLHO + '</button>';
+    }
+    function alternarOlho(botao, campo) {
+        var ver = campo.type === 'password';
+        campo.type = ver ? 'text' : 'password';
+        botao.innerHTML = ver ? OLHO_RISCADO : OLHO;
+        botao.setAttribute('aria-pressed', ver ? 'true' : 'false');
+        var rotulo = ver ? 'Ocultar senha' : 'Mostrar senha';
+        botao.setAttribute('aria-label', rotulo);
+        botao.title = rotulo;
+    }
+    function ligarOlhos(raiz) {
+        $$('[data-olho]', raiz).forEach(function (b) {
+            b.addEventListener('click', function () { alternarOlho(b, $('#' + b.getAttribute('data-olho'), raiz)); });
+        });
+    }
 
     // ── tema (mesma lógica de js/theme.js) ──────────────────
     function temaClaro() { return document.documentElement.getAttribute('data-theme') === 'light'; }
@@ -168,7 +190,7 @@
         function senha(id, rotulo, auto, extra) {
             return '<div class="cfg-campo"><label for="' + id + '">' + rotulo + '</label>' +
                 '<div class="cfg-senha"><input type="password" id="' + id + '" autocomplete="' + auto + '" maxlength="' + (extra ? 20 : 60) + '">' +
-                '<button type="button" class="cfg-olho" data-olho="' + id + '" aria-label="Mostrar ou ocultar a senha" title="Mostrar ou ocultar">' + OLHO + '</button></div></div>';
+                botaoOlho(id) + '</div></div>';
         }
         return '' +
             '<div class="cfg-topo"><h2 id="cfgTitulo">Configurações</h2><button type="button" class="cfg-fechar" id="cfgFechar" aria-label="Fechar">×</button></div>' +
@@ -455,14 +477,7 @@
         // senha
         ['#cfgSenhaAtual', '#cfgSenhaNova', '#cfgSenhaConf'].forEach(function (id) { $(id, painel).addEventListener('input', atualizarRegras); });
         $('#cfgSalvarSenha', painel).addEventListener('click', salvarSenha);
-        $$('[data-olho]', painel).forEach(function (b) {
-            b.addEventListener('click', function () {
-                var campo = $('#' + b.getAttribute('data-olho'), painel);
-                var ver = campo.type === 'password';
-                campo.type = ver ? 'text' : 'password';
-                b.setAttribute('aria-pressed', ver ? 'true' : 'false');
-            });
-        });
+        ligarOlhos(painel);
 
         // aparência
         $('#cfgTema', painel).addEventListener('click', function (e) {
@@ -519,7 +534,7 @@
         function campoSenha(id, rotulo, auto) {
             return '<div class="cfg-campo"><label for="' + id + '">' + rotulo + '</label>' +
                 '<div class="cfg-senha"><input type="password" id="' + id + '" autocomplete="' + auto + '" maxlength="30">' +
-                '<button type="button" class="cfg-olho" data-olho="' + id + '" aria-label="Mostrar ou ocultar a senha" title="Mostrar ou ocultar">' + OLHO + '</button></div></div>';
+                botaoOlho(id) + '</div></div>';
         }
         var ov = document.createElement('div');
         ov.className = 'cfg-aviso';
@@ -556,14 +571,7 @@
             salvar.disabled = !(atual.value && r.tamanho && r.conteudo && r.igual);
         }
         [atual, nova, conf].forEach(function (c) { c.addEventListener('input', conferir); });
-        $$('[data-olho]', ov).forEach(function (b) {
-            b.addEventListener('click', function () {
-                var campo = $('#' + b.getAttribute('data-olho'), ov);
-                var ver = campo.type === 'password';
-                campo.type = ver ? 'text' : 'password';
-                b.setAttribute('aria-pressed', ver ? 'true' : 'false');
-            });
-        });
+        ligarOlhos(ov);
         function enviar() {
             if (salvar.disabled) return;
             erro.textContent = '';
@@ -593,6 +601,16 @@
             if (typeof fazerLogout === 'function') fazerLogout({ preventDefault: function () { }, currentTarget: e.currentTarget });
         });
         atual.focus();
+    }
+
+    // Nos testes (Node + jsdom) o arquivo é avaliado com `module` definido: expõe as funções puras.
+    // No navegador `module` não existe e esta linha não faz nada.
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = {
+            mensagemDeErro: mensagemDeErro, dataBonita: dataBonita, migrarFavoritosLocais: migrarFavoritosLocais,
+            favoritosLocais: favoritosLocais, botaoOlho: botaoOlho, alternarOlho: alternarOlho,
+            USUARIO_OK: USUARIO_OK, EMAIL_OK: EMAIL_OK, NOME_OK: NOME_OK, OLHO: OLHO, OLHO_RISCADO: OLHO_RISCADO
+        };
     }
 
     // ── início ──────────────────────────────────────────────

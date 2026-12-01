@@ -1,0 +1,11 @@
+{
+  "name": "tcc-chronohistory",
+  "private": true,
+  "description": "Site estático (Vercel). Este package.json existe só para os testes automatizados.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

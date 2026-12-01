@@ -3,7 +3,10 @@
 .claude
 .vscode
 README.md
-adm.excalidraw
-options.ini
 tools
 docs
+node_modules
+
+package.json
+package-lock.json
+tests
