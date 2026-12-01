@@ -252,6 +252,8 @@ Favoritos e preferências ficam em duas tabelas próprias. Rode **uma vez** no S
 
 Para o aviso "sua senha foi redefinida pelo administrador" aparecer na tela do usuário, rode também `migracoes/002_aviso_senha_redefinida.sql` (acrescenta uma coluna em `usuario`). Sem ele a redefinição continua funcionando, mas o painel avisa que a notificação não está ativa.
 
+Para guardar o ícone de perfil que cada pessoa escolhe em Configurações › Perfil, rode `migracoes/003_avatar.sql` (acrescenta a coluna `avatar` em `usuario`). Os emblemas ficam em `assets/icons/<código>.webp`; sem o SQL, quem não escolheu vê o emblema padrão e a troca mostra um aviso.
+
 As explicações do botão "Explicar de forma simples" são geradas **uma única vez** (`python gerar_explicacoes.py`, que usa a chave do Gemini) e ficam no arquivo `explicacoes.json` do site. Durante o uso ninguém chama a IA; ao cadastrar eventos novos, rode o script de novo para completar o que falta.
 
 ## API
@@ -262,7 +264,7 @@ A documentação interativa fica em [`/apidocs/`](https://backend-tcc-cronohisto
 |---|---|---|
 | `POST` | `/login` · `/logout` | Entrar e sair |
 | `GET` | `/me` | Dados da sessão atual |
-| `PATCH` | `/perfil` | Trocar o nome (logado) |
+| `PATCH` | `/perfil` | Trocar o nome, o ícone de perfil (`avatar`), o usuário ou o e-mail (logado; usuário e e-mail pedem a senha atual) |
 | `POST` | `/alterar-senha` | Trocar a senha informando a atual (logado) |
 | `GET` `POST` `DELETE` | `/favoritos` | Listar, adicionar e remover favoritos (logado) |
 | `GET` `PUT` | `/preferencias` | Tamanho da letra, tema e animações (logado) |

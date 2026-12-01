@@ -3,6 +3,8 @@
    Rodar: npm test */
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { montar, esperar, PERFIL_PADRAO } = require('./helpers/montar-configuracoes');
 
 const eRiscado = (botao) => botao.querySelector('line') !== null; // só o olho riscado tem <line>
@@ -243,7 +245,9 @@ describe('abrir, fechar e navegar nas abas', () => {
         assert.equal(t.d.body.style.overflow, 'hidden');
         assert.equal(t.$('#cfgNomeTopo').textContent, 'Ana Souza');
         assert.equal(t.$('#cfgUserTopo').textContent, '@ana');
-        assert.equal(t.$('#cfgAvatar').textContent, 'A');
+        // sem ícone escolhido: emblema padrão no lugar da inicial
+        assert.equal(t.$('#cfgAvatar').tagName, 'IMG');
+        assert.equal(t.$('#cfgAvatar').getAttribute('src'), 'assets/icons/protagonista.webp');
     });
 
     it('o botão × fecha, libera a rolagem e devolve o foco a quem abriu', async () => {
@@ -444,6 +448,115 @@ describe('aba Perfil', () => {
         });
     });
 
+    describe('ícone de perfil', () => {
+        const src = (t) => t.$('#cfgAvatar').getAttribute('src');
+        const marcado = (t) => t.$$('.cfg-avatar-op[aria-checked="true"]').map((b) => b.dataset.avatar);
+        const rotaAvatar = { 'PATCH /perfil': (corpo) => ({ corpo: Object.assign({ nome: 'Ana Souza', user: 'ana', email: 'ana@email.com' }, corpo) }) };
+
+        it('lista os 6 emblemas como um grupo de opções, cada um com nome acessível', async () => {
+            const t = await montar();
+            await t.abrir();
+            const ops = t.$$('.cfg-avatar-op');
+            assert.equal(ops.length, 6);
+            assert.equal(t.$('#cfgAvatares').getAttribute('role'), 'radiogroup');
+            ops.forEach((b) => {
+                assert.equal(b.getAttribute('role'), 'radio');
+                assert.ok(b.getAttribute('aria-label'));
+                assert.equal(b.querySelector('img').getAttribute('src'), 'assets/icons/' + b.dataset.avatar + '.webp');
+            });
+            assert.deepEqual(marcado(t), ['protagonista'], 'sem escolha: o padrão aparece marcado');
+            assert.deepEqual(ops.map((b) => b.tabIndex), [0, -1, -1, -1, -1, -1], 'só o marcado entra no Tab');
+        });
+
+        it('usa o ícone salvo no navegador logo ao abrir e o do servidor quando ele responde', async () => {
+            const t = await montar({
+                usuario: { user: 'ana', nome: 'Ana Souza', avatar: 'jovem-mago' },
+                rotas: { 'GET /perfil': { corpo: Object.assign({}, PERFIL_PADRAO, { avatar: 'garota-magica' }) } }
+            });
+            t.$('#configBtn').click();
+            // antes do servidor responder já está o do navegador
+            assert.equal(t.$('#cfgAvatar').getAttribute('src'), 'assets/icons/jovem-mago.webp');
+            await esperar();
+            assert.equal(src(t), 'assets/icons/garota-magica.webp');
+            assert.deepEqual(marcado(t), ['garota-magica']);
+            assert.equal(JSON.parse(t.w.localStorage.getItem('chronohistory_user')).avatar, 'garota-magica', 'guarda para a próxima vez');
+        });
+
+        it('ícone desconhecido (ou apagado do site) vira o padrão', async () => {
+            const t = await montar({ usuario: { user: 'ana', nome: 'Ana', avatar: '../../x' } });
+            await t.abrir();
+            assert.equal(src(t), 'assets/icons/protagonista.webp');
+            assert.equal(t.exportados.avatarValido('"><script>'), 'protagonista');
+            assert.equal(t.exportados.caminhoAvatar(null), 'assets/icons/protagonista.webp');
+        });
+
+        it('clicar num emblema salva na hora (sem senha), troca o topo e avisa', async () => {
+            const t = await montar({ rotas: rotaAvatar });
+            await t.abrir();
+            t.$('[data-avatar="guardiao-do-tempo"]').click();
+            assert.equal(src(t), 'assets/icons/guardiao-do-tempo.webp', 'muda antes da resposta');
+            await esperar();
+            assert.deepEqual(t.chamadasDe('PATCH', '/perfil').map((c) => c.corpo), [{ avatar: 'guardiao-do-tempo' }]);
+            assert.deepEqual(marcado(t), ['guardiao-do-tempo']);
+            assert.deepEqual(t.toasts.at(-1), ['sucesso', 'Ícone de perfil atualizado!']);
+            assert.equal(JSON.parse(t.w.localStorage.getItem('chronohistory_user')).avatar, 'guardiao-do-tempo');
+            assert.equal(t.$('#cfgSalvarPerfil').disabled, true, 'não liga o botão de salvar dos campos de texto');
+        });
+
+        it('clicar no emblema que já está escolhido não chama o servidor', async () => {
+            const t = await montar({ rotas: rotaAvatar });
+            await t.abrir();
+            t.$('[data-avatar="protagonista"]').click();
+            await esperar();
+            assert.equal(t.chamadasDe('PATCH', '/perfil').length, 0);
+        });
+
+        it('se o servidor recusar, volta ao ícone anterior e mostra o motivo', async () => {
+            const t = await montar({ rotas: { 'PATCH /perfil': { status: 503, corpo: { message: 'Este recurso ainda não foi ativado no banco de dados.' } } } });
+            await t.abrir();
+            t.$('[data-avatar="jovem-mago"]').click();
+            await esperar();
+            assert.equal(src(t), 'assets/icons/protagonista.webp');
+            assert.deepEqual(marcado(t), ['protagonista']);
+            assert.equal(t.$('#cfgAvatarErro').textContent, 'Este recurso ainda não foi ativado no banco de dados.');
+            assert.equal(JSON.parse(t.w.localStorage.getItem('chronohistory_user')).avatar, undefined, 'não guarda o que não foi salvo');
+        });
+
+        it('sem internet: volta ao anterior e avisa a falta de conexão', async () => {
+            const t = await montar({ rotas: { 'PATCH /perfil': new Error('offline') } });
+            await t.abrir();
+            t.$('[data-avatar="jovem-mago"]').click();
+            await esperar();
+            assert.equal(src(t), 'assets/icons/protagonista.webp');
+            assert.deepEqual(t.toasts.at(-1), ['erro', 'Sem conexão com o servidor. Verifique sua internet.']);
+        });
+
+        it('setas do teclado andam entre os emblemas (dando a volta) e escolhem', async () => {
+            const t = await montar({ rotas: rotaAvatar });
+            await t.abrir();
+            t.tecla('[data-avatar="protagonista"]', 'ArrowLeft');
+            await esperar();
+            assert.equal(t.d.activeElement.dataset.avatar, 'garota-magica', 'da primeira volta para a última');
+            assert.deepEqual(marcado(t), ['garota-magica']);
+            t.tecla('[data-avatar="garota-magica"]', 'ArrowRight');
+            await esperar();
+            assert.equal(t.d.activeElement.dataset.avatar, 'protagonista');
+            assert.deepEqual(t.chamadasDe('PATCH', '/perfil').map((c) => c.corpo.avatar), ['garota-magica', 'protagonista']);
+        });
+
+        it('a lista de ícones é a mesma que o servidor aceita', () => {
+            const arquivo = path.join(__dirname, '..', '..', 'Backend_TCC', 'routes', 'perfil_routes.py');
+            if (!fs.existsSync(arquivo)) return; // backend não está ao lado (outro computador): nada a comparar
+            const m = fs.readFileSync(arquivo, 'utf8').match(/AVATARES_VALIDOS = \(([^)]*)\)/);
+            assert.ok(m, 'AVATARES_VALIDOS no backend');
+            const doServidor = m[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1));
+            return montar().then((p) => {
+                assert.deepEqual(Array.from(p.exportados.AVATARES, (a) => a.id), doServidor);
+                doServidor.forEach((id) => assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'icons', id + '.webp')), id + '.webp existe'));
+            });
+        });
+    });
+
     describe('salvar', () => {
         const rotaPatch = (extra) => ({ 'PATCH /perfil': (corpo) => ({ corpo: Object.assign({ nome: 'Ana Souza', user: 'ana', email: 'ana@email.com' }, corpo, extra) }) });
 
@@ -457,7 +570,7 @@ describe('aba Perfil', () => {
             assert.deepEqual(chamada.corpo, { nome: 'Ana Maria' });
             assert.deepEqual(t.toasts.at(-1), ['sucesso', 'Perfil atualizado!']);
             assert.equal(t.$('#cfgNomeTopo').textContent, 'Ana Maria');
-            assert.equal(t.$('#cfgAvatar').textContent, 'A');
+            assert.equal(t.$('#cfgAvatar').getAttribute('src'), 'assets/icons/protagonista.webp', 'trocar o nome não mexe no ícone');
         });
 
         it('normaliza espaços repetidos do nome antes de enviar', async () => {
@@ -890,7 +1003,7 @@ describe('aba Dados', () => {
         assert.equal(t.blobs[0].tipo, 'application/json');
         const dados = JSON.parse(t.blobs[0].partes.join(''));
         assert.ok(!isNaN(Date.parse(dados.gerado_em)));
-        assert.deepEqual(dados.perfil, { user: 'ana', nome: 'Ana Souza', email: 'ana@email.com', fase_jogo: 3, criado_em: PERFIL_PADRAO.criado_em });
+        assert.deepEqual(dados.perfil, { user: 'ana', nome: 'Ana Souza', email: 'ana@email.com', avatar: null, fase_jogo: 3, criado_em: PERFIL_PADRAO.criado_em });
         assert.deepEqual(dados.favoritos, [10, 20]);
         assert.equal(dados.preferencias.fonte, 100);
         assert.deepEqual(t.downloads.map((d) => d.download), ['chronohistory-meus-dados.json']);
@@ -902,7 +1015,7 @@ describe('aba Dados', () => {
         t.$('#cfgBaixar').click();
         await esperar();
         const dados = JSON.parse(t.blobs[0].partes.join(''));
-        assert.deepEqual(Object.keys(dados.perfil).sort(), ['criado_em', 'email', 'fase_jogo', 'nome', 'user']);
+        assert.deepEqual(Object.keys(dados.perfil).sort(), ['avatar', 'criado_em', 'email', 'fase_jogo', 'nome', 'user']);
     });
 
     it('se o servidor falhar baixa o que der: perfil e favoritos nulos, preferências do aparelho', async () => {

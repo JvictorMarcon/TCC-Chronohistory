@@ -25,6 +25,16 @@
     var USUARIO_OK = /^[A-Za-z0-9._-]{3,30}$/;
     var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     var NOME_OK = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/;
+    // Emblemas que podem ser o ícone de perfil (assets/icons/<id>.webp). O servidor aceita só estes ids.
+    var AVATARES = [
+        { id: 'protagonista', nome: 'Protagonista' },
+        { id: 'protagonista-f', nome: 'Protagonista (menina)' },
+        { id: 'guardiao-do-tempo', nome: 'Guardião do Tempo' },
+        { id: 'jovem-mago', nome: 'Jovem Mago' },
+        { id: 'jovem-mago-afro', nome: 'Jovem Mago Afro' },
+        { id: 'garota-magica', nome: 'Garota Mágica' }
+    ];
+    var AVATAR_PADRAO = 'protagonista';
 
     function $(s, r) { return (r || document).querySelector(s); }
     function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -68,6 +78,48 @@
         $$('[data-olho]', raiz).forEach(function (b) {
             b.addEventListener('click', function () { alternarOlho(b, $('#' + b.getAttribute('data-olho'), raiz)); });
         });
+    }
+
+    // ── ícone de perfil ─────────────────────────────────────
+    // id desconhecido ou vazio (ainda não escolheu) vira o emblema padrão
+    function avatarValido(id) {
+        return AVATARES.some(function (a) { return a.id === id; }) ? id : AVATAR_PADRAO;
+    }
+    function caminhoAvatar(id) { return 'assets/icons/' + avatarValido(id) + '.webp'; }
+    function avatarAtual() {
+        return avatarValido((perfil && perfil.avatar) || (usuario() || {}).avatar);
+    }
+    function guardarAvatarLocal(id) {
+        try {
+            var u = JSON.parse(localStorage.getItem('chronohistory_user') || '{}');
+            u.avatar = id;
+            localStorage.setItem('chronohistory_user', JSON.stringify(u));
+        } catch (_) { /* segue */ }
+    }
+    // mostra o emblema no topo do painel e marca o escolhido na grade
+    function mostrarAvatar(id) {
+        id = avatarValido(id);
+        var img = $('#cfgAvatar', painel);
+        if (img) img.src = caminhoAvatar(id);
+        $$('.cfg-avatar-op', painel).forEach(function (b) {
+            b.setAttribute('aria-checked', b.getAttribute('data-avatar') === id ? 'true' : 'false');
+            b.tabIndex = b.getAttribute('data-avatar') === id ? 0 : -1;
+        });
+    }
+    function escolherAvatar(id) {
+        var anterior = avatarAtual();
+        if (id === anterior) return;
+        var erro = $('#cfgAvatarErro', painel);
+        erro.textContent = '';
+        mostrarAvatar(id); // muda na hora; volta atrás se o servidor recusar
+        api('/perfil', 'PATCH', { avatar: id }).then(function (r) {
+            if (!r.ok) { mostrarAvatar(anterior); erro.textContent = mensagemDeErro(r); return; }
+            var salvo = avatarValido(r.dados.avatar || id);
+            perfil = Object.assign({}, perfil || {}, { avatar: salvo });
+            guardarAvatarLocal(salvo);
+            mostrarAvatar(salvo);
+            avisar('Ícone de perfil atualizado!', 'sucesso');
+        }).catch(function () { mostrarAvatar(anterior); semConexao(); });
     }
 
     // ── tema (mesma lógica de js/theme.js) ──────────────────
@@ -187,6 +239,13 @@
             return '<button type="button" class="cfg-fonte" data-fonte="' + f + '" aria-pressed="' + (f === fonte) + '">' +
                 '<span style="font-size:' + (0.8 + (f - 90) / 100 * 1.1).toFixed(2) + 'rem">Aa</span><small>' + ROTULOS_FONTE[f] + '</small></button>';
         }).join('');
+        var escolhido = avatarValido(u.avatar);
+        var avatares = AVATARES.map(function (a) {
+            var marcado = a.id === escolhido;
+            return '<button type="button" class="cfg-avatar-op" role="radio" data-avatar="' + a.id + '" aria-checked="' + marcado + '"' +
+                ' tabindex="' + (marcado ? 0 : -1) + '" aria-label="' + esc(a.nome) + '" title="' + esc(a.nome) + '">' +
+                '<img src="' + caminhoAvatar(a.id) + '" alt="" width="56" height="56" loading="lazy"></button>';
+        }).join('');
         function senha(id, rotulo, auto, extra) {
             return '<div class="cfg-campo"><label for="' + id + '">' + rotulo + '</label>' +
                 '<div class="cfg-senha"><input type="password" id="' + id + '" autocomplete="' + auto + '" maxlength="' + (extra ? 20 : 60) + '">' +
@@ -194,7 +253,7 @@
         }
         return '' +
             '<div class="cfg-topo"><h2 id="cfgTitulo">Configurações</h2><button type="button" class="cfg-fechar" id="cfgFechar" aria-label="Fechar">×</button></div>' +
-            '<div class="cfg-perfil"><div class="cfg-avatar" id="cfgAvatar">' + esc((nome || '?').trim().charAt(0).toUpperCase()) + '</div>' +
+            '<div class="cfg-perfil"><img class="cfg-avatar" id="cfgAvatar" src="' + caminhoAvatar(u.avatar) + '" alt="" width="56" height="56">' +
             '<div><strong id="cfgNomeTopo">' + esc(nome) + '</strong><span id="cfgUserTopo">@' + esc(u.user || '') + '</span></div></div>' +
             '<div class="cfg-abas" role="tablist" aria-label="Seções das configurações">' +
             '<button type="button" role="tab" id="cfgTabPerfil" data-aba="perfil" aria-selected="true">Perfil</button>' +
@@ -205,6 +264,9 @@
 
             // ── perfil
             '<section class="cfg-pane" role="tabpanel" data-pane="perfil">' +
+            '<div class="cfg-campo"><label id="cfgAvatarRotulo">Ícone de perfil</label>' +
+            '<div class="cfg-avatares" id="cfgAvatares" role="radiogroup" aria-labelledby="cfgAvatarRotulo">' + avatares + '</div>' +
+            '<p class="cfg-erro" id="cfgAvatarErro" role="alert"></p></div>' +
             '<div class="cfg-campo"><label for="cfgNome">Nome de exibição</label><input type="text" id="cfgNome" maxlength="80" autocomplete="name" value="' + esc(nome) + '"></div>' +
             '<div class="cfg-campo"><label for="cfgUser">Nome de usuário (para entrar)</label><input type="text" id="cfgUser" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(u.user || '') + '">' +
             '<p class="cfg-dica">De 3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.</p></div>' +
@@ -318,6 +380,8 @@
                 return;
             }
             perfil = r.dados;
+            if (perfil.avatar) guardarAvatarLocal(avatarValido(perfil.avatar));
+            mostrarAvatar(perfil.avatar || (usuario() || {}).avatar);
             if ($('#cfgNome', painel)) $('#cfgNome', painel).value = perfil.nome || '';
             if ($('#cfgUser', painel)) $('#cfgUser', painel).value = perfil.user || '';
             if (campoEmail) { campoEmail.value = perfil.email || ''; campoEmail.disabled = false; campoEmail.placeholder = 'voce@email.com'; }
@@ -382,6 +446,7 @@
             if (!r.ok) { erro.textContent = mensagemDeErro(r); return; }
             var d = r.dados;
             perfil = Object.assign({}, perfil || {}, { nome: d.nome, user: d.user, email: d.email });
+            if (d.avatar) perfil.avatar = d.avatar;
             try {
                 var u = JSON.parse(localStorage.getItem('chronohistory_user') || '{}');
                 u.nome = d.nome; u.user = d.user;
@@ -390,7 +455,6 @@
             migrarFavoritosLocais(userAntigo, d.user);
             $('#cfgNomeTopo', painel).textContent = d.nome;
             $('#cfgUserTopo', painel).textContent = '@' + d.user;
-            $('#cfgAvatar', painel).textContent = (d.nome || '?').charAt(0).toUpperCase();
             $('#cfgConfSenha', painel).value = '';
             avisar('Perfil atualizado!', 'sucesso');
         }).catch(function () { semConexao(); }).then(function () {
@@ -437,7 +501,7 @@
             var perfilR = rs[0] && rs[0].ok ? rs[0].dados : null;
             var dados = {
                 gerado_em: new Date().toISOString(),
-                perfil: perfilR ? { user: perfilR.user, nome: perfilR.nome, email: perfilR.email, fase_jogo: perfilR.fase_jogo, criado_em: perfilR.criado_em } : null,
+                perfil: perfilR ? { user: perfilR.user, nome: perfilR.nome, email: perfilR.email, avatar: perfilR.avatar || null, fase_jogo: perfilR.fase_jogo, criado_em: perfilR.criado_em } : null,
                 favoritos: rs[1] && rs[1].ok ? rs[1].dados.favoritos : null,
                 preferencias: rs[2] && rs[2].ok ? rs[2].dados.preferencias : P.ler()
             };
@@ -463,6 +527,20 @@
                 if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
                 var alvo = abas[(i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length];
                 alvo.focus(); irParaAba(alvo.getAttribute('data-aba'));
+            });
+        });
+
+        // ícone de perfil (grupo de opções: clique, ou setas para andar entre os emblemas)
+        var opcoesAvatar = $$('.cfg-avatar-op', painel);
+        opcoesAvatar.forEach(function (b, i) {
+            b.addEventListener('click', function () { escolherAvatar(b.getAttribute('data-avatar')); });
+            b.addEventListener('keydown', function (e) {
+                var passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+                if (!passo) return;
+                e.preventDefault();
+                var alvo = opcoesAvatar[(i + passo + opcoesAvatar.length) % opcoesAvatar.length];
+                alvo.focus();
+                escolherAvatar(alvo.getAttribute('data-avatar'));
             });
         });
 
@@ -609,6 +687,7 @@
         module.exports = {
             mensagemDeErro: mensagemDeErro, dataBonita: dataBonita, migrarFavoritosLocais: migrarFavoritosLocais,
             favoritosLocais: favoritosLocais, botaoOlho: botaoOlho, alternarOlho: alternarOlho,
+            avatarValido: avatarValido, caminhoAvatar: caminhoAvatar, AVATARES: AVATARES,
             USUARIO_OK: USUARIO_OK, EMAIL_OK: EMAIL_OK, NOME_OK: NOME_OK, OLHO: OLHO, OLHO_RISCADO: OLHO_RISCADO
         };
     }

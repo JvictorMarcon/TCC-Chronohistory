@@ -2753,6 +2753,8 @@
       }
 
       // ─── USUÁRIOS: lista, busca, redefinir senha e excluir ───
+      // emblemas de perfil que a pessoa pode escolher (mesma lista de js/configuracoes.js)
+      const AVATARES_ADM = ["protagonista", "protagonista-f", "guardiao-do-tempo", "jovem-mago", "jovem-mago-afro", "garota-magica"];
       function escHtml(t) {
         return String(t == null ? "" : t)
           .replace(/&/g, "&amp;")
@@ -2830,7 +2832,7 @@
             const id = escHtml(u.id);
             return `
             <tr>
-              <td><div class="usr-nome"><span class="usr-avatar">${escHtml(nome.charAt(0).toUpperCase() || "?")}</span>
+              <td><div class="usr-nome"><img class="usr-avatar" src="assets/icons/${AVATARES_ADM.includes(u.avatar) ? u.avatar : "protagonista"}.webp" alt="" width="40" height="40" loading="lazy">
                 <div><strong>${escHtml(nome)}</strong><small>@${escHtml(u.user)}</small></div></div></td>
               <td class="usr-email">${u.email ? escHtml(u.email) : "—"}</td>
               <td><span class="item-period-badge ${fase >= 3 ? "blue" : ""}">Fase ${fase}</span></td>

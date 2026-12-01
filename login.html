@@ -150,7 +150,8 @@
                             user: data.user?.user || usernameInput,
                             nome: data.user?.nome || usernameInput,
                             role: role,
-                            fase_jogo: data.user?.fase_jogo || 1
+                            fase_jogo: data.user?.fase_jogo || 1,
+                            avatar: data.user?.avatar || null
                         }));
                         sessionStorage.setItem('chronohistory_welcome', data.user?.user || usernameInput);
 
