@@ -621,7 +621,7 @@
          exportação) para mover a barra da tela de carregamento. -->
     <script>
       (function () {
-        const progresso = { total: 0, prontos: 0, iniciou: false, ouvintes: [] };
+        const progresso = { total: 0, prontos: 0, iniciou: false, ouvintes: [], sinalMotor: false, planoB: null };
         window.chronoCarregamento = progresso;
 
         function avisar() {
@@ -631,11 +631,56 @@
         const logOriginal = console.log.bind(console);
         console.log = function () {
           const msg = String(arguments[0]);
+          const ehSinal = msg.indexOf("Loading: ") === 0 || msg.indexOf("ImageLoaded: ") === 0 ||
+            msg.indexOf("ImageError: ") === 0 || msg.indexOf("Entering main loop") === 0;
+          if (ehSinal && !progresso.sinalMotor) {
+            // o motor está falando: ele manda, o plano B (abaixo) sai de cena
+            progresso.sinalMotor = true;
+            if (progresso.planoB) { progresso.total = 0; progresso.prontos = 0; }
+          }
           // conta só imagens: é o que o "ImageLoaded" confirma depois
           if (msg.indexOf("Loading: ") === 0 && /\.(png|jpe?g|gif|webp)(\?|$)/i.test(msg)) { progresso.total++; avisar(); }
           else if (msg.indexOf("ImageLoaded: ") === 0 || msg.indexOf("ImageError: ") === 0) { progresso.prontos++; avisar(); }
           else if (msg.indexOf("Entering main loop") === 0) { progresso.iniciou = true; avisar(); }
           return logOriginal.apply(console, arguments);
+        };
+
+        /* PLANO B — quando o motor NÃO escreve no console.
+           Essas mensagens só existem se, na exportação do GameMaker, a opção de
+           HTML5 que envia mensagens de depuração ao console estiver LIGADA. Se
+           numa reexportação ela vier desligada, a barra ficaria em 0% para
+           sempre e a tela de carregamento nunca sairia da frente do jogo.
+           Aqui o navegador conta sozinho as texturas que terminaram de baixar
+           (Resource Timing) e, quando todas chegaram, libera o jogo. */
+        try { performance.setResourceTimingBufferSize(2000); } catch (_) {}
+        progresso.iniciarPlanoB = function (urlDoMotor) {
+          if (progresso.planoB || !window.fetch) return;
+          progresso.planoB = { texturas: 0 };
+          // quantas texturas o jogo tem: lê a lista dentro do próprio arquivo do motor (vem do cache)
+          fetch(urlDoMotor).then(function (r) { return r.text(); }).then(function (txt) {
+            const nomes = {};
+            (txt.match(/_texture_\d+\.png/g) || []).forEach(function (n) { nomes[n] = 1; });
+            progresso.planoB.texturas = Object.keys(nomes).length;
+          }).catch(function () {});
+          let completoEm = 0;
+          const timer = setInterval(function () {
+            if (progresso.sinalMotor || progresso.iniciou) { clearInterval(timer); return; }
+            const alvo = progresso.planoB.texturas;
+            if (!alvo) return;
+            const vistas = {};
+            performance.getEntriesByType("resource").forEach(function (e) {
+              const m = /_texture_(\d+)\.png/.exec(e.name);
+              if (m && e.responseEnd > 0) vistas[m[1]] = 1;
+            });
+            progresso.total = alvo;
+            progresso.prontos = Math.min(alvo, Object.keys(vistas).length);
+            if (progresso.prontos >= alvo) {
+              // texturas completas: dá uns segundos para o motor entrar no laço principal
+              if (!completoEm) completoEm = Date.now();
+              if (Date.now() - completoEm > 4000) { progresso.iniciou = true; clearInterval(timer); }
+            }
+            avisar();
+          }, 500);
         };
       })();
     </script>
@@ -908,6 +953,8 @@
         if (typeof GameMaker_Init !== "undefined") {
           GameMaker_Init();
         }
+        // garantia: se o motor não avisar o progresso pelo console, o navegador acompanha sozinho
+        window.chronoCarregamento.iniciarPlanoB("html5game/BLANK GAME.js?cachebust=1200711930");
 
         // o AudioContext nasce dentro do clique; garante que não fique pausado
         if (typeof g_WebAudioContext !== "undefined" && g_WebAudioContext &&
