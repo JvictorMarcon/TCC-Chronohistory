@@ -662,7 +662,7 @@
           <h2 id="androidTitulo">Jogue no celular Android</h2>
           <p id="androidDescricao">Baixe o Chronohistory e instale no seu celular (Android 7 ou mais novo).</p>
         </div>
-        <a class="android-btn" id="androidBtn" href="downloads/chronohistory.apk" download="Chronohistory.apk" aria-disabled="true" tabindex="-1">
+        <a class="android-btn" id="androidBtn" href="https://github.com/JvictorMarcon/TCC-Chronohistory/releases/latest" rel="noopener" aria-disabled="true" tabindex="-1">
           Em breve
         </a>
       </section>
@@ -831,7 +831,7 @@
     <!-- GAMEMAKER -->
     <script
       type="text/javascript"
-      src="html5game/BLANK GAME.js?cachebust=46493224be78"
+      src="html5game/BLANK GAME.js?cachebust=20261202be78"
     ></script>
 
     <!-- SCRIPT PRINCIPAL -->
@@ -1034,7 +1034,7 @@
           GameMaker_Init();
         }
         // garantia: se o motor não avisar o progresso pelo console, o navegador acompanha sozinho
-        window.chronoCarregamento.iniciarPlanoB("html5game/BLANK GAME.js?cachebust=46493224be78");
+        window.chronoCarregamento.iniciarPlanoB("html5game/BLANK GAME.js?cachebust=20261202be78");
 
         // o AudioContext nasce dentro do clique; garante que não fique pausado
         if (typeof g_WebAudioContext !== "undefined" && g_WebAudioContext &&
@@ -1059,20 +1059,26 @@
       });
 
       // ==========================================
-      // BAIXAR PARA ANDROID: só libera o botão quando o APK existir
+      // BAIXAR PARA ANDROID
+      // O APK tem ~300 MB (o GitHub não aceita arquivos > 100 MB no repositório),
+      // então ele fica na última "Release" do GitHub. O botão só é liberado
+      // quando essa Release tiver um arquivo .apk (ver downloads/LEIA-ME.md).
       // ==========================================
       (function () {
         const btn = document.getElementById("androidBtn");
         if (!btn || !window.fetch) return;
-        fetch(btn.getAttribute("href"), { method: "HEAD", cache: "no-store" }).then(function (r) {
-          const tipo = (r.headers.get("content-type") || "").toLowerCase();
-          // a Vercel devolve a página 404 (text/html) quando o arquivo não existe
-          if (!r.ok || tipo.indexOf("text/html") !== -1) return;
-          btn.removeAttribute("aria-disabled");
-          btn.removeAttribute("tabindex");
-          const tamanho = Number(r.headers.get("content-length")) || 0;
-          btn.textContent = "Baixar APK" + (tamanho ? " (" + Math.round(tamanho / 1048576) + " MB)" : "");
-        }).catch(function () {});
+        const API = "https://api.github.com/repos/JvictorMarcon/TCC-Chronohistory/releases/latest";
+        fetch(API, { headers: { Accept: "application/vnd.github+json" } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rel) {
+            const apk = rel && (rel.assets || []).find(function (a) { return /\.apk$/i.test(a.name); });
+            if (!apk) return;
+            btn.href = apk.browser_download_url;
+            btn.removeAttribute("aria-disabled");
+            btn.removeAttribute("tabindex");
+            btn.textContent = "Baixar APK" + (apk.size ? " (" + Math.round(apk.size / 1048576) + " MB)" : "");
+          })
+          .catch(function () {});
       })();
 
       // ==========================================

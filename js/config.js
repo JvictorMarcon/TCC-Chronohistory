@@ -1,5 +1,5 @@
-/* Ajuda para testar o site no seu computador. Só age em localhost/127.0.0.1;
-   em produção (Vercel) este arquivo não faz nada.
+/* 1) Sessão no celular: envia o token do login para a API (vale em produção; ver abaixo).
+   2) Ajuda para testar o site no seu computador. Só age em localhost/127.0.0.1.
 
    O site usa o servidor de produção (Render). Quando ele não responde ao site
    aberto localmente (CORS, sem internet ou servidor dormindo demais), as chamadas
@@ -11,6 +11,49 @@
      ?api=local:5001   → idem, em outra porta (se a 5000 estiver ocupada)
      ?api=prod         → volta para o de produção
    Exemplo: http://localhost:5502/linha-do-tempo.html?api=local:5001 */
+
+/* SESSÃO NO CELULAR (vale também em produção).
+   O site (Vercel) e a API (Render) ficam em domínios diferentes e muitos celulares
+   (Safari/iPhone, Chrome com cookies de terceiros bloqueados, modo anônimo) não
+   enviam o cookie de sessão. Aí ações como trocar a foto do perfil davam
+   "Não foi possível confirmar sua sessão". O login guarda um token
+   (chronohistory_token) e aqui ele vai junto, no cabeçalho Authorization, em toda
+   chamada para a API; o servidor usa o token quando o cookie não chega. */
+(function () {
+    'use strict';
+    var original = window.fetch && window.fetch.bind(window);
+    if (!original) return;
+
+    function ehApi(url) {
+        if (/^https:\/\/backend-tcc-cronohistory\.onrender\.com\//.test(url)) return true;
+        // servidor local de testes (python app.py) em outra porta do mesmo PC
+        var m = /^http:\/\/(localhost|127\.0\.0\.1):(\d+)\//.exec(url);
+        return !!m && m[2] !== window.location.port;
+    }
+    function tokenGuardado() {
+        try {
+            var t = localStorage.getItem('chronohistory_token') || '';
+            return t.split('.').length === 3 ? t : ''; // só um token de verdade (JWT)
+        } catch (_) { return ''; }
+    }
+
+    window.fetch = function (entrada, opcoes) {
+        try {
+            var url = typeof entrada === 'string' ? entrada : (entrada && entrada.url) || String(entrada);
+            var token = ehApi(url) && tokenGuardado();
+            if (token) {
+                opcoes = Object.assign({}, opcoes);
+                var cab = new Headers(opcoes.headers || (entrada && entrada.headers) || undefined);
+                if (!cab.has('Authorization')) {
+                    cab.set('Authorization', 'Bearer ' + token);
+                    opcoes.headers = cab;
+                }
+            }
+        } catch (_) { /* segue sem o token */ }
+        return original(entrada, opcoes);
+    };
+})();
+
 (function () {
     'use strict';
     var host = window.location.hostname;

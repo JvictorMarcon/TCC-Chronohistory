@@ -21,6 +21,19 @@ function ch_ponte_estado() {
     return "";
 }
 
+/// 1 se o aparelho tem tela de toque como entrada principal (celular/tablet).
+/// O GameMaker HTML5 pode achar que um iPad é "Mac" (o iPadOS se apresenta assim),
+/// então os botões de toque do jogo perguntam direto ao navegador.
+function ch_tela_toque() {
+    try {
+        if (typeof window === "undefined" || typeof navigator === "undefined") return 0;
+        var toques = navigator.maxTouchPoints || 0;
+        var grosso = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        return (toques > 0 && grosso) ? 1 : 0;
+    } catch (e) {}
+    return 0;
+}
+
 /// Entrega o progresso novo (texto JSON) para a página guardar na conta
 function ch_ponte_salvar(json) {
     try {

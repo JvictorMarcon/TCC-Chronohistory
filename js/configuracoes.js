@@ -526,6 +526,8 @@
             var d = r.dados;
             perfil = Object.assign({}, perfil || {}, { nome: d.nome, user: d.user, email: d.email });
             if (d.avatar) perfil.avatar = d.avatar;
+            // nome/usuário mudou: o servidor manda um token novo (usado quando o celular bloqueia o cookie)
+            if (d.token) { try { localStorage.setItem('chronohistory_token', d.token); } catch (_) { /* segue */ } }
             try {
                 var u = JSON.parse(localStorage.getItem('chronohistory_user') || '{}');
                 u.nome = d.nome; u.user = d.user;
